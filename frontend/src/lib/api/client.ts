@@ -72,7 +72,13 @@ function rawFetch(method: string, path: string, body?: unknown): Promise<Respons
 
 const NO_REFRESH = new Set(["/auth/login", "/auth/refresh", "/auth/register", "/auth/logout"]);
 
+export const IS_PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
+
 export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+  if (IS_PREVIEW) {
+    const { previewApi } = await import("./preview");
+    return (await previewApi(method, path, body)) as T;
+  }
   let res: Response;
   try {
     res = await rawFetch(method, path, body);

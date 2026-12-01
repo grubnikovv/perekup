@@ -22,7 +22,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={client}>
         {children}
-        <Toaster richColors position="top-center" />
+        <Toaster
+          position="top-center"
+          toastOptions={{ classNames: { toast: "glass-strong !rounded-2xl !text-foreground !border-glass-border" } }}
+        />
       </QueryClientProvider>
     </ThemeProvider>
   );

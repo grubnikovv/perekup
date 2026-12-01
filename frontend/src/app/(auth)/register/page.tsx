@@ -41,7 +41,7 @@ export default function RegisterPage() {
     return (
       <Card>
         <CardHeader className="items-center text-center">
-          <MailCheck className="size-10 text-primary" aria-hidden />
+          <span className="glass-subtle mb-2 grid size-16 place-items-center rounded-2xl"><MailCheck className="size-8 text-primary" aria-hidden /></span>
           <CardTitle>Проверьте почту</CardTitle>
           <CardDescription>
             Мы отправили письмо со ссылкой на <b>{sentTo}</b>. Перейдите по ней, чтобы подтвердить email и войти.
@@ -80,9 +80,9 @@ export default function RegisterPage() {
           >
             <Input id="password" name="password" type="password" autoComplete="new-password" required />
           </Field>
-          <div className="space-y-2 text-sm">
+          <div className="glass-subtle space-y-3 rounded-2xl p-3.5 text-sm">
             <label className="flex items-start gap-2">
-              <input type="checkbox" name="accept_terms" className="mt-0.5 size-4 accent-primary" required />
+              <input type="checkbox" name="accept_terms" className="mt-0.5 size-[18px] shrink-0 rounded" required />
               <span>
                 Принимаю{" "}
                 <Link href="/legal/terms" target="_blank" className="text-primary hover:underline">
@@ -91,7 +91,7 @@ export default function RegisterPage() {
               </span>
             </label>
             <label className="flex items-start gap-2">
-              <input type="checkbox" name="accept_pdn" className="mt-0.5 size-4 accent-primary" required />
+              <input type="checkbox" name="accept_pdn" className="mt-0.5 size-[18px] shrink-0 rounded" required />
               <span>
                 Даю согласие на{" "}
                 <Link href="/legal/privacy" target="_blank" className="text-primary hover:underline">
@@ -100,7 +100,7 @@ export default function RegisterPage() {
               </span>
             </label>
             <label className="flex items-start gap-2 text-muted-foreground">
-              <input type="checkbox" name="accept_marketing" className="mt-0.5 size-4 accent-primary" />
+              <input type="checkbox" name="accept_marketing" className="mt-0.5 size-[18px] shrink-0 rounded" />
               <span>Хочу получать новости сервиса (необязательно)</span>
             </label>
             {consentError && (

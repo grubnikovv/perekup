@@ -121,7 +121,7 @@ function PreferencesCard({ me }: { me: User }) {
           <label className="flex items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
-              className="size-4 accent-primary"
+              className="size-[18px] rounded"
               checked={qh.enabled}
               onChange={(e) => update.mutate({ quiet_hours: { ...qh, enabled: e.target.checked } })}
             />
@@ -211,9 +211,9 @@ function SessionsCard() {
         <CardDescription>Устройства, на которых выполнен вход</CardDescription>
       </CardHeader>
       <CardContent>
-        <ul className="divide-y">
+        <ul className="space-y-2">
           {sessions?.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <li key={s.id} className="glass-subtle flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-sm">
               <div className="min-w-0">
                 <div className="truncate">{s.user_agent ?? "Неизвестное устройство"}</div>
                 <div className="text-xs text-muted-foreground">
@@ -276,7 +276,7 @@ function DataCard({ me }: { me: User }) {
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-primary"
+            className="mt-0.5 size-[18px] shrink-0 rounded"
             checked={me.allow_ml_training}
             onChange={(e) => ml.mutate(e.target.checked)}
           />
@@ -296,7 +296,7 @@ function DataCard({ me }: { me: User }) {
           )}
         </div>
         {confirming && (
-          <form onSubmit={deleteAccount} className="space-y-3 rounded-lg border border-destructive/40 p-4">
+          <form onSubmit={deleteAccount} className="space-y-3 rounded-2xl border border-destructive/40 p-4">
             <Alert variant="error" title="Удаление необратимо">
               Персональные данные будут удалены, вход в аккаунт станет невозможен.
             </Alert>

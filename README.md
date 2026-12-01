@@ -4,6 +4,12 @@
 
 **Статус:** Этап 1 «Фундамент» — готов, ждёт приёмки. Что работает и что нет — в [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md#7-отчёт-по-этапу-1).
 
+## Посмотреть дизайн без установки
+
+**https://grubnikovv.github.io/perekup/** — предпросмотр интерфейса. Сервера там нет: вход срабатывает с любыми
+данными, все данные демонстрационные (это видно по жёлтой плашке сверху). Обновляется автоматически после каждого
+изменения фронтенда (workflow `.github/workflows/preview.yml` → ветка `gh-pages`).
+
 ## Запуск за 5 минут
 
 Нужен только [Docker Desktop](https://www.docker.com/products/docker-desktop/) (на Windows — с WSL 2).

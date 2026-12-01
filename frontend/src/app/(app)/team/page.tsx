@@ -139,11 +139,11 @@ function OrganizationCard({ org }: { org: Organization }) {
         )}
       </CardHeader>
       <CardContent className="space-y-6">
-        <ul className="divide-y" aria-label="Участники">
+        <ul className="space-y-2" aria-label="Участники">
           {members?.map((m) => {
             const editable = canManage && m.user_id !== me?.id && m.role !== "owner" && (isOwner || RANK[m.role] < RANK.admin);
             return (
-              <li key={m.user_id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <li key={m.user_id} className="glass-subtle flex flex-col gap-2 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium">{m.full_name || m.email}</div>
                   {m.full_name && <div className="truncate text-xs text-muted-foreground">{m.email}</div>}
@@ -151,7 +151,7 @@ function OrganizationCard({ org }: { org: Organization }) {
                 <div className="flex items-center gap-2">
                   {editable ? (
                     <Select
-                      className="h-9 w-44"
+                      className="h-9 w-44 rounded-full"
                       value={m.role}
                       aria-label={`Роль ${m.email}`}
                       onChange={(e) => setRole.mutate({ userId: m.user_id, role: e.target.value })}
@@ -184,7 +184,7 @@ function OrganizationCard({ org }: { org: Organization }) {
         </ul>
 
         {canManage && (
-          <div className="space-y-3">
+          <div className="space-y-3 rounded-2xl border border-dashed border-border p-4">
             <form
               className="grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end"
               onSubmit={(e) => {
@@ -211,9 +211,9 @@ function OrganizationCard({ org }: { org: Organization }) {
             {!!invites?.length && (
               <div>
                 <p className="mb-1 text-sm font-medium">Ожидают принятия</p>
-                <ul className="divide-y text-sm">
+                <ul className="space-y-2 text-sm">
                   {invites.map((i) => (
-                    <li key={i.id} className="flex items-center justify-between py-2">
+                    <li key={i.id} className="glass-subtle flex items-center justify-between rounded-xl py-1.5 pl-3 pr-1.5">
                       <span className="truncate">
                         {i.email} · {ROLE_LABEL[i.role]}
                       </span>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 const order = ["light", "dark", "system"] as const;
 const labels = { light: "Светлая тема", dark: "Тёмная тема", system: "Как в системе" };
 
-/** Cycles light → dark → system. Persisting to the profile happens on the settings page. */
+/** Cycles light → dark → system. Persisting to the profile happens via onChange. */
 export function ThemeToggle({ onChange }: { onChange?: (theme: (typeof order)[number]) => void }) {
   const { theme = "system", setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -28,7 +28,7 @@ export function ThemeToggle({ onChange }: { onChange?: (theme: (typeof order)[nu
         onChange?.(next);
       }}
     >
-      <Icon />
+      <Icon className="transition-transform duration-300 hover:rotate-12" />
     </Button>
   );
 }
