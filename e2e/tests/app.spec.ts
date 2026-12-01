@@ -6,10 +6,12 @@ test("переключение темы сохраняется в профиле
   await registerAndVerify(page, email);
   await login(page, email);
   const html = page.locator("html");
-  const dark = page.getByRole("button", { name: "Тёмная тема" }).filter({ visible: true });
-  await dark.click();
+  const toggle = page.getByRole("switch", { name: "Тёмная тема" }).filter({ visible: true });
+  if ((await toggle.getAttribute("aria-checked")) === "true") await toggle.click(); // start from light
+  await expect(html).not.toHaveClass(/dark/);
+  await toggle.click(); // tap anywhere on the pill
   await expect(html).toHaveClass(/dark/);
-  await expect(dark).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
   await page.reload();
   await expect(html).toHaveClass(/dark/);
 });
