@@ -6,6 +6,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
+from enum import StrEnum
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,8 +39,8 @@ def _hash(value: object) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str, ensure_ascii=False).encode()).hexdigest()
 
 
-def _choice(value: str | None, allowed: type, default: str) -> str:
-    return value if value in {e.value for e in allowed} else default  # type: ignore[attr-defined]
+def _choice(value: str | None, allowed: type[StrEnum], default: str) -> str:
+    return value if value is not None and value in {e.value for e in allowed} else default
 
 
 async def _resolve_vehicle(session: AsyncSession, listing: Listing, raw: RawListing) -> Vehicle:
@@ -144,7 +145,9 @@ async def ingest(
 
     created = listing is None
     old = (
-        None if created else (listing.price, listing.mileage, listing.status, listing.description, listing.photos_hash)
+        None
+        if listing is None
+        else (listing.price, listing.mileage, listing.status, listing.description, listing.photos_hash)
     )
     if listing is None:
         listing = Listing(

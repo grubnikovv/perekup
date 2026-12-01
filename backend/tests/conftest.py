@@ -32,6 +32,7 @@ from app.modules.notifications.email import outbox
 
 REFERENCE_TABLES = {
     "plans",
+    "sources",
     "regions",
     "cities",
     "catalog_makes",
@@ -68,10 +69,14 @@ async def _database() -> AsyncIterator[None]:
     await asyncio.to_thread(command.upgrade, cfg, "head")
     from app.modules.catalog.seed import seed_catalog, seed_geo
     from app.modules.catalog.service import invalidate_index
+    from app.modules.sources.registry import ensure_sources
 
     async with get_sessionmaker()() as session:
         await seed_geo(session)
         await seed_catalog(session)
+        await session.commit()
+    async with get_sessionmaker()() as session:
+        await ensure_sources(session)
         await session.commit()
     invalidate_index()
     return
