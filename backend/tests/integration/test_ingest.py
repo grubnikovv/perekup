@@ -43,9 +43,9 @@ async def test_create_normalizes_and_snapshots() -> None:
         lst = res.listing
         assert res.action == "created"
         assert lst.model_id is not None
-        assert l.generation_id is not None
+        assert lst.generation_id is not None
         assert lst.city_id is not None
-        assert l.lat is not None
+        assert lst.lat is not None
         assert lst.vehicle_id is not None
         snaps = (await s.scalars(select(ListingSnapshot).where(ListingSnapshot.listing_id == lst.id))).all()
         assert [x.change for x in snaps] == ["created"]
