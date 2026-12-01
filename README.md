@@ -1,12 +1,65 @@
 # PEREKUP.RF
 
-Интеллектуальная платформа поиска автомобилей для выгодной перепродажи.
+Аналитическая платформа поиска автомобилей для выгодной перепродажи.
 
-**Статус:** Этап 0 — план согласован по вопросам владельца (см. DEVELOPMENT_PLAN.md §6). Ожидается переход в отдельный репозиторий `perekup` и старт Этапа 1.
+**Статус:** Этап 1 «Фундамент» — готов, ждёт приёмки. Что работает и что нет — в [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md#7-отчёт-по-этапу-1).
 
-## Документы на согласование
-- [Архитектура](docs/ARCHITECTURE.md)
-- [Схема БД](docs/DATABASE.md)
-- [Контракты API v1](docs/API.md)
-- [Интеграции, ограничения РФ, переменные окружения](docs/INTEGRATIONS.md)
-- [План разработки, риски, вопросы владельцу](docs/DEVELOPMENT_PLAN.md)
+## Запуск за 5 минут
+
+Нужен только [Docker Desktop](https://www.docker.com/products/docker-desktop/) (на Windows — с WSL 2).
+
+```bash
+git clone https://github.com/grubnikovv/perekup.git
+cd perekup
+docker compose up -d --build      # или: make up
+```
+
+Первый запуск собирает образы — 3–5 минут. Потом откройте:
+
+| Что | Адрес |
+|---|---|
+| Сайт | http://localhost:8080 |
+| Письма (подтверждение email, сброс пароля, приглашения) | http://localhost:8025 |
+| Документация API | http://localhost:8080/api/v1/docs |
+
+Зарегистрируйтесь на сайте → откройте http://localhost:8025 → нажмите ссылку в письме → войдите.
+Настоящие письма никуда не уходят: в режиме разработки их перехватывает Mailpit.
+
+Остановить: `docker compose down`. Удалить все локальные данные: `docker compose down -v`.
+
+## Из чего состоит проект
+
+```
+backend/    API на Python (FastAPI) + фоновые задачи (Celery) + миграции БД (Alembic)
+frontend/   Сайт на Next.js (React, Tailwind)
+e2e/        Сквозные тесты в браузере (Playwright)
+infra/      Dockerfile, настройки Caddy и локального S3
+docs/       Архитектура, схема БД, API, план, интеграции, безопасность
+```
+
+Сервисы в `docker-compose.yml`: `postgres` (PostgreSQL 16 + PostGIS), `redis`, `s3` (локальное S3-хранилище SeaweedFS),
+`mailpit` (перехват писем), `api`, `worker` (фоновые задачи), `beat` (расписание задач), `web` (сайт), `caddy` (единый вход на :8080).
+
+## Для разработки
+
+Нужны: Python 3.12 + [uv](https://docs.astral.sh/uv/), Node.js 22 + pnpm.
+
+```bash
+make infra          # БД, Redis, S3, почта в Docker
+make backend-dev    # API с автоперезагрузкой на :8000
+make frontend-dev   # сайт с автоперезагрузкой на http://localhost:3000
+make test           # тесты backend
+make lint           # линтеры и типы
+make e2e            # тесты в браузере (desktop + мобильный)
+make help           # все команды
+```
+
+После изменения API выполните `make openapi` — обновятся `backend/openapi.json` и TypeScript-типы фронтенда.
+
+## Документация
+- [Архитектура](docs/ARCHITECTURE.md) · [Схема БД](docs/DATABASE.md) · [API](docs/API.md)
+- [План разработки и отчёты по этапам](docs/DEVELOPMENT_PLAN.md) · [Интеграции](docs/INTEGRATIONS.md) · [Безопасность](docs/SECURITY.md)
+
+> Расчёты прибыли, рыночной стоимости, индекса привлекательности и ИИ-анализ фото носят
+> информационно-аналитический характер и не являются гарантией доходности, юридической чистоты
+> или технического состояния автомобиля.

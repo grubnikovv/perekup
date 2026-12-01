@@ -20,3 +20,4 @@ e2e/playwright-report/
 !.env.example
 # OS
 .DS_Store
+.ccr-ca.crt

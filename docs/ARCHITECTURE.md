@@ -7,7 +7,7 @@
 | # | Решение | Обоснование |
 |---|---------|-------------|
 | A1 | **Модульный монолит** (один Python-пакет `app`), два процесса: `api` (FastAPI/Uvicorn) и `worker` (Celery) + `beat` (планировщик) | ТЗ 16.1. Один кодовый базис, общие модели/сервисы, простой деплой. Границы модулей контролируются линтером импортов. |
-| A2 | **Celery 5 + Redis**, очереди `sync`, `analytics`, `photo_ai`, `notifications`, `default`, `maintenance`, `dlq` | ТЗ 16.2. Для async-кода в воркере — один event loop на процесс воркера (инициализация в `worker_process_init`), общие async-сервисы с API. Альтернатива — Taskiq (нативно async), см. вопрос Q4. |
+| A2 | **Celery 5 + Redis** (решение принято), очереди `sync`, `analytics`, `photo_ai`, `notifications`, `default`, `maintenance`, `dlq` | ТЗ 16.2. Задачи, которым нужен async-код, получат один event loop на процесс воркера. Окончательно упавшие задачи попадают в очередь `dlq`, которую воркеры не читают, — для разбора и ручного перезапуска. |
 | A3 | **PostgreSQL 16 + PostGIS + pg_trgm** | Геопоиск по радиусу через `geography(Point,4326)` + GiST + `ST_DWithin` — точнее и быстрее ручной гаверсинусной формулы. Поддерживается в Yandex Managed PostgreSQL и Selectel. |
 | A4 | **Денормализованная поисковая проекция `listing_search`** (1 строка на активное объявление) | Требование 500 мс на 100k объявлений при сортировке по прибыли/индексу. Проекция обновляется пайплайном, а не вычисляется на лету через JOIN-ы 6 таблиц. |
 | A5 | Сортировка/фильтры списка — по **системному (базовому) расчёту**; пересчёт под пользовательский профиль расходов — в карточке и для топ-N результатов | Пересчитать прибыль 100k объявлений под каждого пользователя на каждый запрос невозможно в 500 мс. Для уведомлений пересчёт под профиль пользователя выполняется в воркере. |
@@ -43,7 +43,7 @@
                   (фиды, торги,     (через порт)    (Автокод и др.)
                    CSV, demo)
                          │
-                     S3 (MinIO / Yandex Object Storage): фото, импорты, документы сделок
+                     S3 (локально SeaweedFS / в проде Yandex Object Storage): фото, импорты, документы
 ```
 
 ## 3. Конвейер обработки объявления
@@ -79,7 +79,7 @@ adapter.fetch() ──▶ RawListing ──▶ [1] ingest (upsert Listing + List
 
 Каждый модуль: `models.py` (SQLAlchemy), `schemas.py` (Pydantic), `repository.py`, `service.py`, `router.py`, `tasks.py` (Celery), `public.py` (единственная точка импорта для других модулей), `tests/`.
 
-Правила (контролируются `import-linter` в CI):
+Правила (контролируются тестом `tests/unit/test_module_boundaries.py`):
 1. Модуль A может импортировать из модуля B **только** `B.public`.
 2. `core` и `shared` не импортируют модули.
 3. Чистая доменная логика (расчёт прибыли, налоги, индекс, валюация) — **без I/O**, в `domain/`-подпакетах, покрывается unit-тестами на 100% ветвей.
@@ -112,7 +112,7 @@ adapter.fetch() ──▶ RawListing ──▶ [1] ingest (upsert Listing + List
 ```
 .
 ├── backend/
-│   ├── pyproject.toml            # uv; ruff, mypy --strict, import-linter, pytest
+│   ├── pyproject.toml            # uv; ruff, mypy --strict, pytest
 │   ├── alembic.ini
 │   ├── migrations/               # Alembic (async env), только миграциями
 │   ├── app/
@@ -139,8 +139,7 @@ adapter.fetch() ──▶ RawListing ──▶ [1] ingest (upsert Listing + List
 │   ├── docker/                   # Dockerfile.backend, Dockerfile.frontend
 │   └── scripts/                  # backup, restore, seed
 ├── docs/                         # ARCHITECTURE, DATABASE, API, DEVELOPMENT_PLAN, INTEGRATIONS, SECURITY
-├── docker-compose.yml            # postgres(postgis), redis, minio, api, worker, beat, web, caddy, mailpit
-├── docker-compose.override.yml   # dev: hot-reload, открытые порты
+├── docker-compose.yml            # postgres(postgis), redis, s3 (SeaweedFS), mailpit, api, worker, beat, web, caddy
 ├── Makefile                      # make up / test / lint / migrate / seed / openapi
 ├── .env.example
 └── .github/workflows/ci.yml      # lint, typecheck, unit, integration, openapi-diff, e2e
@@ -155,3 +154,11 @@ adapter.fetch() ──▶ RawListing ──▶ [1] ingest (upsert Listing + List
 * **Наблюдаемость:** структурные JSON-логи с `request_id`/`task_id`, Prometheus-метрики (`/metrics` внутри сети), Sentry-совместимый трекинг ошибок (self-hosted GlitchTip — данные остаются в РФ).
 * **Демо-режим:** `DEMO_MODE_ENABLED` в конфиге; демо-объявления принадлежат источнику `demo` с `is_demo=true`, проходят тот же конвейер, в UI — постоянная плашка «Демонстрационные данные». При выключении режима — скрываются из выдачи и не триггерят уведомления.
 * **Дисклеймер:** компонент-дисклеймер во всех финансовых/аналитических блоках, в Telegram-сообщениях — короткая версия.
+
+## 7. Отклонения от ТЗ, принятые на этапе 1
+
+| ТЗ | Фактически | Почему |
+|---|---|---|
+| MinIO для локального S3 (16.2) | **SeaweedFS** | MinIO прекратил публикацию Docker-образов; SeaweedFS — S3-совместимое хранилище с открытой лицензией. Код работает через стандартный S3 API (boto3), продакшен — Yandex Object Storage / Selectel. |
+| import-linter | собственный тест границ модулей | проще, без зависимостей; проверяет то же правило «только через `public`» |
+| `docker-compose.override.yml` | `make infra` + `make backend-dev` / `make frontend-dev` | одна compose-конфигурация вместо двух; hot reload работает нативно |

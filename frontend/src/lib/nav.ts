@@ -19,17 +19,18 @@ export type NavItem = {
   /** Development stage that delivers the section (ТЗ §22). Undefined = works now. */
   stage?: number;
   description?: string;
-  mobile?: boolean;
+  /** Shown in the mobile bottom bar when set. */
+  mobile?: string;
 };
 
 export const NAV: NavItem[] = [
-  { href: "/dashboard", label: "Главная", icon: LayoutDashboard, mobile: true },
+  { href: "/dashboard", label: "Главная", icon: LayoutDashboard, mobile: "Главная" },
   {
-    href: "/search", label: "Поиск авто", icon: Search, stage: 2, mobile: true,
+    href: "/search", label: "Поиск авто", icon: Search, stage: 2, mobile: "Поиск",
     description: "Поиск по всем подключённым источникам с фильтрами, радиусом от города и сортировкой по выгоде.",
   },
   {
-    href: "/auctions", label: "Торги", icon: Gavel, stage: 7, mobile: true,
+    href: "/auctions", label: "Торги", icon: Gavel, stage: 7, mobile: "Торги",
     description: "Лоты торгов (в т.ч. ГИС Торги), график снижения цены и калькулятор максимальной ставки.",
   },
   {
@@ -45,7 +46,7 @@ export const NAV: NavItem[] = [
     description: "Лента уведомлений и привязка Telegram-бота.",
   },
   {
-    href: "/deals", label: "Мои сделки", icon: Handshake, stage: 8, mobile: true,
+    href: "/deals", label: "Мои сделки", icon: Handshake, stage: 8, mobile: "Сделки",
     description: "Учёт купленных и проданных машин, фактические расходы и прибыль, план против факта.",
   },
   {

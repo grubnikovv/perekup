@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "perekup-dev",
+      "credentials": [{ "accessKey": "perekup", "secretKey": "perekup-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

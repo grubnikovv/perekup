@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className={cn("flex flex-col items-center gap-1 py-2 text-[11px]", active ? "text-primary" : "text-muted-foreground")}
             >
               <Icon className="size-5" aria-hidden />
-              {item.label.split(" ")[0]}
+              {item.mobile}
             </Link>
           );
         })}

@@ -66,9 +66,9 @@
 * **Справочник авто (марка → модель → поколение → модификация):** открытого полного источника нет. Варианты: покупка коммерческой базы; ручное наполнение топ-100 моделей рынка РФ на старте + админ-инструмент «очередь ненормализованных значений». Вопрос Q5.
 
 ## 7. Инфраструктура (152-ФЗ — хранение ПДн в РФ)
-Yandex Cloud или Selectel: Managed PostgreSQL (с PostGIS), Managed Redis, Object Storage (S3), Container/VM. Локально — Docker Compose (PostgreSQL+PostGIS, Redis, MinIO, Mailpit).
+Yandex Cloud или Selectel: Managed PostgreSQL (с PostGIS), Managed Redis, Object Storage (S3), Container/VM. Локально — Docker Compose (PostgreSQL+PostGIS, Redis, SeaweedFS (S3), Mailpit).
 
-## 8. Переменные окружения (будущий `.env.example`)
+## 8. Переменные окружения (план; актуальный список этапа 1 — в `.env.example`)
 
 ```dotenv
 # --- Приложение ---
@@ -86,7 +86,7 @@ LOG_LEVEL=INFO
 DATABASE_URL=postgresql+asyncpg://perekup:perekup@postgres:5432/perekup
 REDIS_URL=redis://redis:6379/0
 CELERY_BROKER_URL=redis://redis:6379/1
-S3_ENDPOINT_URL=http://minio:9000
+S3_ENDPOINT_URL=http://s3:8333
 S3_REGION=ru-central1
 S3_BUCKET=perekup
 S3_ACCESS_KEY_ID=

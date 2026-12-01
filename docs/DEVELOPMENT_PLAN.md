@@ -1,4 +1,4 @@
-# PEREKUP.RF — План разработки (черновик v0, на согласовании)
+# PEREKUP.RF — План разработки
 
 Связанные документы: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) · [API.md](API.md) · [INTEGRATIONS.md](INTEGRATIONS.md)
 
@@ -26,7 +26,7 @@
 ### 2.1. Задачи
 1. **Монорепозиторий и инструменты**
    * `backend/` (uv, Python 3.12, ruff, mypy `--strict`, import-linter, pytest + pytest-asyncio + testcontainers), `frontend/` (pnpm, Next.js App Router, TS strict, ESLint, Tailwind, shadcn/ui, TanStack Query), `e2e/` (Playwright), `Makefile`, pre-commit.
-2. **Docker Compose:** `postgres` (образ PostGIS 16), `redis`, `minio` (+ создание бакета), `mailpit`, `api`, `worker`, `beat`, `web`, `caddy`. Healthchecks, именованные тома, `make up` поднимает всё одной командой.
+2. **Docker Compose:** `postgres` (образ PostGIS 16), `redis`, `s3` (SeaweedFS вместо MinIO, + создание бакета), `mailpit`, `api`, `worker`, `beat`, `web`, `caddy`. Healthchecks, именованные тома, `make up` поднимает всё одной командой.
 3. **Каркас backend:** `create_app()`, pydantic-settings, async engine/session, RFC 7807-обработчики, request-id, JSON-логи, rate limiter (Redis), `Money`/`Percent`, health-эндпоинты, Celery-приложение с очередями из ТЗ + `dlq`, тестовая задача-пинг.
 4. **Alembic:** async env, соглашение об именах ограничений, первая миграция: расширения (`postgis`, `pg_trgm`, `citext`), `users`, `user_sessions`, `auth_tokens`, `user_consents`, `organizations`, `organization_members`, `organization_invites`, `audit_logs`. Проверка в CI: `alembic upgrade head` → `downgrade base` → `upgrade head` и отсутствие расхождения моделей и миграций.
 5. **Auth:** регистрация с согласиями, подтверждение email (через Mailpit локально), вход/выход, refresh-ротация с детекцией повторного использования, сброс пароля, Argon2id, CSRF double-submit, rate-limit на auth.
@@ -133,3 +133,37 @@
 | Q11. Брендинг | Нейтральная дизайн-система на shadcn/ui. |
 | Q12. Репозиторий | **Отдельный репозиторий `perekup`.** |
 | Q13. MVP | Состав по умолчанию: этапы 1–4 + 6 + избранное/заметки. |
+
+## 7. Отчёт по этапу 1
+
+**Статус:** реализован, ждёт приёмки владельцем. Ветка `claude/stage-1-foundation`.
+
+### Что реально работает
+- `docker compose up -d --build` поднимает 9 сервисов: PostgreSQL+PostGIS, Redis, S3 (SeaweedFS), Mailpit, API, Celery worker, Celery beat, Next.js, Caddy. `/api/v1/health/ready` проверяет БД, Redis и хранилище.
+- Регистрация с согласиями (152-ФЗ) → письмо → подтверждение email → вход. Письма отправляются через очередь Celery `notifications` с повторными попытками.
+- Вход/выход, обновление сессии с ротацией и защитой от кражи токена, сброс пароля, список активных сеансов и их завершение.
+- Профиль: имя, тема (сохраняется в профиле), часовой пояс, тихие часы (пока только хранятся), смена пароля, экспорт данных, удаление аккаунта.
+- Команды: создание, приглашение по email, роли (владелец/администратор/участник/наблюдатель), смена ролей, удаление участников, передача прав владельца, выход, удаление команды.
+- Журнал аудита (только на добавление, защищён триггером БД).
+- Интерфейс: светлая/тёмная/системная тема, боковое меню на компьютере, нижняя панель и выдвижное меню на телефоне, честные заглушки разделов будущих этапов с номером этапа, дисклеймер.
+- Миграции Alembic: `upgrade` → `downgrade` → `upgrade` без ошибок, модели совпадают со схемой (`alembic check`).
+
+### Тесты
+| Набор | Результат |
+|---|---|
+| Backend unit (деньги `Decimal`, пароли, JWT, границы модулей) | 13 пройдено |
+| Backend integration (auth, пользователи, организации, изоляция данных, аудит, CSRF, rate limit) | 31 пройдено |
+| E2E Playwright, desktop + Pixel 7 (регистрация, вход, сброс пароля, тема, команда с приглашением, отсутствие горизонтальной прокрутки) | 16 пройдено |
+| ruff, mypy `--strict`, ESLint, `tsc`, `next build` | без ошибок |
+
+CI (GitHub Actions) описан в `.github/workflows/ci.yml`; первый прогон произойдёт после пуша.
+
+### Отличия от плана
+- MinIO → SeaweedFS (MinIO больше не публикует Docker-образы). См. ARCHITECTURE.md §7.
+- Добавлена передача прав владельца команды — без неё владелец не может удалить аккаунт, если в команде есть участники.
+
+### Ждёт внешних ключей/решений
+Ничего на этом этапе. Перед реальным запуском: юридические тексты соглашения и политики ПДн, домен, хостинг в РФ (см. SECURITY.md).
+
+### Следующий шаг
+Этап 2: справочник автомобилей (топ-100 моделей вручную), регионы и города, объявления и история цен, импорт CSV/Excel, ручное добавление, демо-режим, первый реальный источник (ГИС Торги), поиск с фильтрами и радиусом.
