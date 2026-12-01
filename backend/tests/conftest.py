@@ -15,6 +15,8 @@ os.environ.setdefault(
 os.environ["AUTH_REQUIRE_EMAIL_VERIFICATION"] = "true"
 os.environ["RATE_LIMIT_ENABLED"] = "true"
 os.environ["APP_BASE_URL"] = "http://test"
+os.environ["TASKS_INLINE"] = "true"
+os.environ["DEMO_MODE_ENABLED"] = "true"
 
 import asyncpg
 import httpx

@@ -6,6 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field, field_validator
 
+from app.core.money import money
+
 
 class RawListing(BaseModel):
     external_id: str = Field(min_length=1, max_length=200)
@@ -49,3 +51,8 @@ class RawListing(BaseModel):
     def _no_float(cls, v: object) -> object:
         # Money must never pass through float (ТЗ 17).
         return str(v) if isinstance(v, float) else v
+
+    @field_validator("price", mode="after")
+    @classmethod
+    def _kopecks(cls, v: Decimal) -> Decimal:
+        return money(v)

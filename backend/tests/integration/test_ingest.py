@@ -116,7 +116,7 @@ async def test_unknown_model_is_kept_and_queued_for_admin() -> None:
 
 def test_float_price_never_used() -> None:
     # Sources sometimes send floats: they go through str(), and fractions of a kopeck are rejected.
-    assert raw(price=1450000.0).price == Decimal("1450000.0")
+    assert raw(price=1450000.0).price == Decimal("1450000.00")
     with pytest.raises(ValueError):
         raw(price=0.1 + 0.2)
     with pytest.raises(ValueError):
@@ -195,7 +195,7 @@ def test_torgi_lot_parsing() -> None:
     assert item.year == 2018
     assert item.mileage == 120000
     assert item.vin == "XW7BF4FK10S123456"
-    assert item.price == Decimal("1450000.0")
+    assert item.price == Decimal("1450000.00")
     assert item.source_url
     assert item.source_url.endswith("21000012345000000001_1")
     assert item.extra["bidd_end"] == "2026-12-20T10:00:00.000Z"
