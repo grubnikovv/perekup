@@ -12,6 +12,7 @@ from app.core.db import dispose_engine
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, request_id_var
 from app.core.redis import close_redis
+from app.modules.admin.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.organizations.router import router as organizations_router
@@ -56,7 +57,7 @@ def create_app() -> FastAPI:
         return response
 
     api = APIRouter(prefix=API_PREFIX)
-    for router in (health_router, auth_router, users_router, organizations_router, subscriptions_router):
+    for router in (health_router, auth_router, users_router, organizations_router, subscriptions_router, admin_router):
         api.include_router(router)
     app.include_router(api)
     return app

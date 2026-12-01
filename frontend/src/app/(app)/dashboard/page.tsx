@@ -5,7 +5,11 @@ import { BellRing, Check, ChevronRight, Handshake, Sparkles, TrendingDown, UserC
 import { Disclaimer } from "@/components/disclaimer";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Tile } from "@/components/ui/card";
+import { DEMO_TEASERS, DealTeaserCard } from "@/components/deal-teaser-card";
+import { Button } from "@/components/ui/button";
+import { hasFeature, useEntitlements } from "@/hooks/use-entitlements";
 import { useMe } from "@/hooks/use-me";
+import { IS_PREVIEW } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 const ROADMAP = [
@@ -34,6 +38,8 @@ const ACTIONS = [
 
 export default function DashboardPage() {
   const { data: me } = useMe();
+  const { data: ent } = useEntitlements();
+  const locked = !!ent && !hasFeature(ent, "platform_deals");
   const done = ROADMAP.filter((s) => s.done).length;
   return (
     <>
@@ -41,6 +47,35 @@ export default function DashboardPage() {
         title={`Здравствуйте${me?.full_name ? `, ${me.full_name}` : ""}!`}
         description="Здесь появятся новые выгодные предложения, снижения цен и сводка по вашим сделкам."
       />
+
+      {IS_PREVIEW && locked && (
+        <section className="mb-6" aria-labelledby="finds">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="finds" className="text-xl font-semibold tracking-tight">Выгодные находки</h2>
+              <p className="text-sm text-muted-foreground">
+                Так будут выглядеть найденные машины на бесплатном тарифе. Сейчас — демо-образцы.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/plans">Смотреть тарифы</Link>
+            </Button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {DEMO_TEASERS.map((d) => (
+              <DealTeaserCard
+                key={d.id}
+                deal={d}
+                cta={
+                  <Button className="w-full" asChild>
+                    <Link href="/plans">Открыть на тарифе «Старт»</Link>
+                  </Button>
+                }
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">

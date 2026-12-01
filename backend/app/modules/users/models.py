@@ -3,12 +3,14 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, String, Text
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.enums import check_in
 from app.shared.models import Base, CreatedAt, Timestamps, UUIDPk
+
+CONSENT_DOCUMENT_VERSION = "2026-12-01"
 
 
 class UserRole(StrEnum):
@@ -39,6 +41,8 @@ class User(UUIDPk, Timestamps, Base):
     )
 
     email: Mapped[str] = mapped_column(CITEXT, unique=True)
+    # Short public number shown in the profile ("ID 4829137"): lets the owner find a user without the email.
+    public_id: Mapped[int] = mapped_column(Integer, unique=True)
     password_hash: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(16), default=UserRole.USER)
     status: Mapped[str] = mapped_column(String(32), default=UserStatus.PENDING_VERIFICATION)

@@ -27,6 +27,7 @@ class LimitReached(AppError):
 class Entitlements:
     plan: Plan
     status: str
+    period_end: datetime | None = None
     features: dict[str, Any] = field(default_factory=dict)
     limits: dict[str, Any] = field(default_factory=dict)
 
@@ -53,7 +54,7 @@ async def get_plan(session: AsyncSession, code: str) -> Plan:
 async def get_entitlements(session: AsyncSession, user_id: uuid.UUID) -> Entitlements:
     now = datetime.now(UTC)
     row = await session.execute(
-        select(Plan, Subscription.status)
+        select(Plan, Subscription.status, Subscription.current_period_end)
         .join(Subscription, Subscription.plan_id == Plan.id)
         .where(Subscription.user_id == user_id, Subscription.status.in_([s.value for s in ACTIVE_STATUSES]))
         .where((Subscription.current_period_end.is_(None)) | (Subscription.current_period_end > now))
@@ -63,8 +64,8 @@ async def get_entitlements(session: AsyncSession, user_id: uuid.UUID) -> Entitle
     if found is None:
         plan = await get_plan(session, DEFAULT_PLAN)
         return Entitlements(plan=plan, status="default", features=plan.features, limits=plan.limits)
-    plan, status = found
-    return Entitlements(plan=plan, status=status, features=plan.features, limits=plan.limits)
+    plan, status, period_end = found
+    return Entitlements(plan=plan, status=status, period_end=period_end, features=plan.features, limits=plan.limits)
 
 
 async def assign_plan(

@@ -474,6 +474,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lookup User */
+        get: operations["lookup_user_api_v1_admin_users_lookup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grant Plan */
+        post: operations["grant_plan_api_v1_admin_users_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -482,6 +516,25 @@ export interface components {
         AcceptInviteIn: {
             /** Token */
             token: string;
+        };
+        /** AdminUserOut */
+        AdminUserOut: {
+            /** Public Id */
+            public_id: number;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string | null;
+            /** Status */
+            status: string;
+            /** Plan Code */
+            plan_code: string;
+            /** Plan Name */
+            plan_name: string;
+            /** Plan Status */
+            plan_status: string;
+            /** Plan Until */
+            plan_until: string | null;
         };
         /** ConsentIn */
         ConsentIn: {
@@ -525,8 +578,28 @@ export interface components {
             plan: components["schemas"]["PlanOut"];
             /** Status */
             status: string;
+            /** Period End */
+            period_end: string | null;
             /** Billing Available */
             billing_available: boolean;
+        };
+        /** GrantPlanIn */
+        GrantPlanIn: {
+            /**
+             * User
+             * @description ID пользователя (например 4829137) или email
+             */
+            user: string;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "FREE" | "START" | "PRO" | "BUSINESS";
+            /**
+             * Days
+             * @description Срок в днях; пусто — бессрочно
+             */
+            days?: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -665,6 +738,8 @@ export interface components {
             description: string | null;
             /** Price Month */
             price_month: string | null;
+            /** Price Month Yearly */
+            price_month_yearly: string | null;
             /** Features */
             features: {
                 [key: string]: unknown;
@@ -773,6 +848,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Public Id */
+            public_id: number;
             /** Email */
             email: string;
             /** Full Name */
@@ -1830,6 +1907,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntitlementsOut"];
+                };
+            };
+        };
+    };
+    lookup_user_api_v1_admin_users_lookup_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_plan_api_v1_admin_users_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

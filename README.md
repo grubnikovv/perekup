@@ -46,6 +46,14 @@ docs/       Архитектура, схема БД, API, план, интегр
 Сервисы в `docker-compose.yml`: `postgres` (PostgreSQL 16 + PostGIS), `redis`, `s3` (локальное S3-хранилище SeaweedFS),
 `mailpit` (перехват писем), `api`, `worker` (фоновые задачи), `beat` (расписание задач), `web` (сайт), `caddy` (единый вход на :8080).
 
+## Администрирование
+
+```bash
+docker compose exec api python -m app.cli.make_admin you@example.com      # сделать себя администратором
+docker compose exec api python -m app.cli.set_plan 4829137 PRO --days 30  # выдать тариф по ID на 30 дней
+```
+После этого в меню появится раздел «Админка» — там тарифы выдаются мышкой.
+
 ## Для разработки
 
 Нужны: Python 3.12 + [uv](https://docs.astral.sh/uv/), Node.js 22 + pnpm.

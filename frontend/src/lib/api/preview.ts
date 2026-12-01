@@ -9,9 +9,10 @@ const now = new Date().toISOString();
 
 let user: User = {
   id: "00000000-0000-7000-8000-000000000001",
+  public_id: 4829137,
   email: "demo@preview.local",
   full_name: "Демо-пользователь",
-  role: "user",
+  role: "admin", // preview shows the owner view, including the admin page
   status: "active",
   email_verified_at: now,
   telegram_linked: false,
@@ -20,26 +21,28 @@ let user: User = {
   created_at: now,
 };
 
-// Same plan set as the backend migration 0002.
-const F = (teams: boolean, instant: boolean, deep: boolean, exp: boolean) => ({
-  full_analytics: true, price_history: true, auctions_calculator: true, telegram_alerts: true,
-  instant_alerts: instant, auto_deep_analysis: deep, export: exp, teams,
-});
+// Same plan set as backend migration 0003.
+const PAID = { platform_deals: true, deals_teaser: true, price_history: true, auctions_calculator: true, alerts: true, instant_alerts: true };
 const PLANS: Plan[] = [
-  { code: "FREE", name: "Бесплатный", price_month: null, description: "Вся аналитика по каждой машине: оценка рынка, прибыль, индекс и риски. Без оплаты.",
-    features: F(false, false, false, false),
-    limits: { saved_searches: 1, alert_delay_min: 30, photo_ai_per_month: 3, vehicle_checks_per_month: 0, favorites: 30, deals: 5, cost_profiles: 1, seats: 1 } },
-  { code: "START", name: "Старт", price_month: null, description: "Для регулярной работы: мгновенные уведомления и больше сохранённых поисков.",
-    features: F(false, true, false, false),
-    limits: { saved_searches: 5, alert_delay_min: 0, photo_ai_per_month: 20, vehicle_checks_per_month: 0, favorites: 300, deals: null, cost_profiles: 3, seats: 1 } },
-  { code: "PRO", name: "Про", price_month: null, description: "Для профессионалов: автоматический глубокий анализ лучших вариантов и проверки истории.",
-    features: F(false, true, true, true),
-    limits: { saved_searches: 20, alert_delay_min: 0, photo_ai_per_month: 100, vehicle_checks_per_month: 10, favorites: null, deals: null, cost_profiles: 10, seats: 1 } },
-  { code: "BUSINESS", name: "Бизнес", price_month: null, description: "Для команд и дилеров: сотрудники, роли, общие списки и сделки.",
-    features: F(true, true, true, true),
-    limits: { saved_searches: 60, alert_delay_min: 0, photo_ai_per_month: 300, vehicle_checks_per_month: 40, favorites: null, deals: null, cost_profiles: null, seats: 5 } },
+  { code: "FREE", name: "Бесплатный", price_month: "0.00", price_month_yearly: "0.00",
+    description: "Попробуйте анализ на своих машинах. Найденные платформой выгодные варианты — на платных тарифах.",
+    features: { platform_deals: false, deals_teaser: true, price_history: false, auctions_calculator: false, alerts: false, instant_alerts: false, auto_deep_analysis: false, export: false, teams: false },
+    limits: { own_cars_per_month: 5, saved_searches: 0, photo_ai_per_month: 1, vehicle_checks_per_month: 0, favorites: 0, deals: 3, cost_profiles: 1, seats: 1 } },
+  { code: "START", name: "Старт", price_month: "1490.00", price_month_yearly: "1190.00",
+    description: "Все найденные выгодные машины с прибылью и ссылкой на продавца, мгновенные уведомления.",
+    features: { ...PAID, auto_deep_analysis: false, export: false, teams: false },
+    limits: { own_cars_per_month: 30, saved_searches: 5, photo_ai_per_month: 20, vehicle_checks_per_month: 0, favorites: 300, deals: null, cost_profiles: 3, seats: 1 } },
+  { code: "PRO", name: "Про", price_month: "3990.00", price_month_yearly: "3190.00",
+    description: "Для профессионалов: автоматический глубокий анализ лучших вариантов и проверки истории.",
+    features: { ...PAID, auto_deep_analysis: true, export: true, teams: false },
+    limits: { own_cars_per_month: null, saved_searches: 20, photo_ai_per_month: 100, vehicle_checks_per_month: 10, favorites: null, deals: null, cost_profiles: 10, seats: 1 } },
+  { code: "BUSINESS", name: "Бизнес", price_month: "9990.00", price_month_yearly: "7990.00",
+    description: "Для команд и дилеров: сотрудники, роли, общие списки и сделки.",
+    features: { ...PAID, auto_deep_analysis: true, export: true, teams: true },
+    limits: { own_cars_per_month: null, saved_searches: 60, photo_ai_per_month: 300, vehicle_checks_per_month: 40, favorites: null, deals: null, cost_profiles: null, seats: 5 } },
 ];
 let planCode = "FREE";
+let grantedUntil: string | null = null;
 
 const DEMO_ORG: Organization = {
   id: "00000000-0000-7000-8000-0000000000a1", name: "Автоподбор Север (демо)", owner_id: user.id, my_role: "owner",
@@ -74,10 +77,29 @@ export async function previewApi(method: string, path: string, body?: unknown): 
   if (path === "/plans") return PLANS;
   if (path === "/subscriptions/me") {
     const plan = PLANS.find((p) => p.code === planCode)!;
-    return { plan, status: planCode === "FREE" ? "default" : "active", billing_available: false } satisfies Entitlements;
+    return {
+      plan,
+      status: planCode === "FREE" ? "default" : "active",
+      period_end: grantedUntil,
+      billing_available: false,
+    } satisfies Entitlements;
+  }
+  if (path.startsWith("/admin/users/lookup") || path === "/admin/users/plan") {
+    const q = path === "/admin/users/plan" ? String(b.user) : decodeURIComponent(path.split("q=")[1] ?? "");
+    const isMe = q.includes(String(user.public_id)) || q === user.email;
+    if (!isMe) throw new (await import("./client")).ApiError({ type: "", title: "Не найдено", status: 404, code: "not_found", detail: "В предпросмотре есть только демо-пользователь ID 4829137", errors: [] });
+    if (path === "/admin/users/plan") {
+      planCode = String(b.plan);
+      grantedUntil = b.days ? new Date(Date.now() + Number(b.days) * 86_400_000).toISOString() : null;
+      if (planCode === "BUSINESS" && !orgs.length) orgs = [DEMO_ORG];
+    }
+    const plan = PLANS.find((p) => p.code === planCode)!;
+    return { public_id: user.public_id, email: user.email, full_name: user.full_name, status: "active",
+      plan_code: plan.code, plan_name: plan.name, plan_status: planCode === "FREE" ? "default" : "active", plan_until: grantedUntil };
   }
   if (path === "/__preview/plan") {
     planCode = String(b.code);
+    grantedUntil = null;
     if (planCode === "BUSINESS" && !orgs.length) orgs = [DEMO_ORG];
     return undefined;
   }

@@ -27,6 +27,7 @@ from app.modules.users.public import (
     User,
     UserConsent,
     UserStatus,
+    allocate_public_id,
 )
 
 # Concurrent refreshes from several browser tabs present the same token twice within a few seconds.
@@ -84,6 +85,7 @@ async def register(session: AsyncSession, data: RegisterIn, ip_hash: str | None)
     require_verification = settings.auth_require_email_verification
     user = User(
         email=data.email.strip(),
+        public_id=await allocate_public_id(session),
         password_hash=hash_password(data.password),
         full_name=data.full_name,
         status=UserStatus.PENDING_VERIFICATION if require_verification else UserStatus.ACTIVE,

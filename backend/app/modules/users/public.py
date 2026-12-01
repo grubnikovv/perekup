@@ -1,7 +1,6 @@
-from app.modules.users.models import ConsentType, User, UserConsent, UserRole, UserStatus
+from app.modules.users.models import CONSENT_DOCUMENT_VERSION, ConsentType, User, UserConsent, UserRole, UserStatus
 from app.modules.users.schemas import UserOut
-
-CONSENT_DOCUMENT_VERSION = "2026-12-01"
+from app.modules.users.service import allocate_public_id, find_user
 
 __all__ = [
     "CONSENT_DOCUMENT_VERSION",
@@ -11,4 +10,6 @@ __all__ = [
     "UserOut",
     "UserRole",
     "UserStatus",
+    "allocate_public_id",
+    "find_user",
 ]

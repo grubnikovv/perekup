@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { linkFromEmail, login, registerAndVerify, setPlan, uniqueEmail } from "./helpers";
+import { linkFromEmail, login, makeAdmin, registerAndVerify, setPlan, uniqueEmail } from "./helpers";
 
 test("переключение темы сохраняется в профиле", async ({ page }) => {
   const email = uniqueEmail("theme");
@@ -86,4 +86,32 @@ test("тарифы: бесплатный по умолчанию, сравнен
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByText("ваш тариф")).toBeVisible();
+});
+
+test("владелец выдаёт тариф по ID на срок", async ({ page, browser }) => {
+  const relative = uniqueEmail("relative");
+  const ctx = await browser.newContext();
+  const rp = await ctx.newPage();
+  await registerAndVerify(rp, relative, "Родственник");
+  await login(rp, relative);
+  await rp.goto("/settings");
+  const idText = await rp.getByTitle("Скопировать ID").innerText();
+  const publicId = idText.match(/\d{7}/)![0];
+
+  const owner = uniqueEmail("admin");
+  await registerAndVerify(page, owner);
+  makeAdmin(owner);
+  await login(page, owner);
+  await page.goto("/admin");
+  await page.getByLabel("ID или email").fill(publicId);
+  await page.getByRole("button", { name: "Найти" }).click();
+  await expect(page.getByText(`ID ${publicId}`)).toBeVisible();
+  await page.getByLabel("Тариф").selectOption("PRO");
+  await page.getByLabel("Срок").selectOption("30");
+  await page.getByRole("button", { name: "Выдать тариф" }).click();
+  await expect(page.getByText(/^до \d{2}\.\d{2}\.\d{4}$/)).toBeVisible();
+
+  await rp.goto("/settings");
+  await expect(rp.getByText("Про", { exact: true })).toBeVisible();
+  await ctx.close();
 });

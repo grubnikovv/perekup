@@ -1,3 +1,4 @@
+import secrets
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -8,9 +9,30 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import AppError
 from app.core.security import hash_password, new_opaque_token, verify_password
 from app.modules.audit_logs import public as audit
-from app.modules.users.models import ConsentType, User, UserConsent, UserStatus
-from app.modules.users.public import CONSENT_DOCUMENT_VERSION
+from app.modules.users.models import CONSENT_DOCUMENT_VERSION, ConsentType, User, UserConsent, UserStatus
 from app.modules.users.schemas import ConsentIn, SettingsUpdateIn, UserSettings, UserUpdateIn
+
+PUBLIC_ID_MIN, PUBLIC_ID_MAX = 1_000_000, 9_999_999
+
+
+async def allocate_public_id(session: AsyncSession) -> int:
+    """Random 7-digit number, unique among users (random so it doesn't reveal the user count)."""
+    for _ in range(20):
+        candidate = PUBLIC_ID_MIN + secrets.randbelow(PUBLIC_ID_MAX - PUBLIC_ID_MIN + 1)
+        if await session.scalar(select(User.id).where(User.public_id == candidate)) is None:
+            return candidate
+    raise RuntimeError("could not allocate a public id")
+
+
+async def find_user(session: AsyncSession, query: str) -> User | None:
+    """Find a user by public ID ("4829137" or "ID 4829137") or by email."""
+    q = query.strip()
+    digits = q.upper().removeprefix("ID").strip()
+    stmt = (
+        select(User).where(User.public_id == int(digits)) if digits.isdigit() else select(User).where(User.email == q)
+    )
+    user: User | None = await session.scalar(stmt)
+    return user
 
 
 class WrongPassword(AppError):

@@ -13,9 +13,12 @@ async def test_plans_are_public_and_ordered(client: Client) -> None:
     plans = (await client.get(f"{API}/plans")).json()
     assert [p["code"] for p in plans] == ["FREE", "START", "PRO", "BUSINESS"]
     free = plans[0]
-    # The free plan shows the full analytics: that is what should impress a newcomer.
-    assert free["features"]["full_analytics"] is True
+    # FREE is a trial of the analysis on the user's own cars, never free access to platform-found deals.
+    assert free["features"]["platform_deals"] is False
+    assert free["features"]["deals_teaser"] is True
+    assert free["limits"]["own_cars_per_month"] == 5
     assert free["features"]["teams"] is False
+    assert all(p["features"]["platform_deals"] for p in plans[1:])
     assert plans[3]["features"]["teams"] is True
 
 
@@ -112,6 +115,56 @@ async def test_entitlements_default_without_subscription(client: Client) -> None
     async with get_sessionmaker()() as session:
         ent = await get_entitlements(session, uuid.UUID(user["id"]))
     assert ent.plan.code == "FREE"
-    assert ent.limit("saved_searches") == 1
+    assert ent.limit("saved_searches") == 0
     assert ent.limit("seats") == 1
     assert not ent.has("teams")
+
+
+async def test_no_trial_endpoint(client: Client) -> None:
+    await signup(client, "notrial@example.com")
+    assert (await client.post(f"{API}/subscriptions/trial")).status_code in (404, 405)
+
+
+async def test_prices(client: Client) -> None:
+    plans = {p["code"]: p for p in (await client.get(f"{API}/plans")).json()}
+    assert plans["FREE"]["price_month"] == "0.00"
+    assert plans["START"]["price_month"] == "1490.00"
+    assert plans["PRO"]["price_month"] == "3990.00"
+    assert plans["BUSINESS"]["price_month"] == "9990.00"
+    for code in ("START", "PRO", "BUSINESS"):
+        assert float(plans[code]["price_month_yearly"]) < float(plans[code]["price_month"])
+    assert "trial_days" not in plans["START"]["limits"]
+
+
+async def test_every_user_gets_public_id(client: Client, other_client: Client) -> None:
+    a = await signup(client, "ida@example.com")
+    b = await signup(other_client, "idb@example.com")
+    assert 1_000_000 <= a["public_id"] <= 9_999_999
+    assert a["public_id"] != b["public_id"]
+
+
+async def test_admin_grants_plan_by_public_id_for_days(client: Client, other_client: Client) -> None:
+    from sqlalchemy import update
+
+    from app.modules.users.models import User
+
+    relative = await signup(other_client, "relative@example.com")
+    await signup(client, "owner@example.com")
+    body = {"user": f"ID {relative['public_id']}", "plan": "PRO", "days": 30}
+    assert (await client.post(f"{API}/admin/users/plan", json=body)).status_code == 403  # not admin yet
+    async with get_sessionmaker()() as session:
+        await session.execute(update(User).where(User.email == "owner@example.com").values(role="admin"))
+        await session.commit()
+    r = await client.get(f"{API}/admin/users/lookup", params={"q": str(relative["public_id"])})
+    assert r.status_code == 200
+    assert r.json()["plan_code"] == "FREE"
+    r = await client.post(f"{API}/admin/users/plan", json=body)
+    assert r.status_code == 200
+    assert r.json()["plan_code"] == "PRO"
+    assert r.json()["plan_until"] is not None
+    me = (await other_client.get(f"{API}/subscriptions/me")).json()
+    assert me["plan"]["code"] == "PRO"
+    # Unlimited grant by email.
+    r = await client.post(f"{API}/admin/users/plan", json={"user": "relative@example.com", "plan": "BUSINESS"})
+    assert r.json()["plan_until"] is None
+    assert (await client.get(f"{API}/admin/users/lookup", params={"q": "9999999"})).status_code in (404, 200)

@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Select } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import Link from "next/link";
+import { Copy } from "lucide-react";
 import { useEntitlements } from "@/hooks/use-entitlements";
 import { useMe, useSetMe } from "@/hooks/use-me";
 import { ApiError, apiDelete, apiGet, apiPatch, apiPost, type Session, type User } from "@/lib/api/client";
@@ -53,6 +54,16 @@ function ProfileCard({ me }: { me: User }) {
           {me.email}{" "}
           {me.email_verified_at && <Badge variant="success" className="ml-1">подтверждён</Badge>}
         </CardDescription>
+        <button
+          type="button"
+          className="glass-subtle mt-2 inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm"
+          title="Скопировать ID"
+          onClick={() => navigator.clipboard?.writeText(String(me.public_id)).then(() => toast.success("ID скопирован"))}
+        >
+          <span className="text-muted-foreground">Ваш ID</span>
+          <span className="font-semibold tabular-nums">{me.public_id}</span>
+          <Copy className="size-3.5 text-muted-foreground" aria-hidden />
+        </button>
       </CardHeader>
       <CardContent>
         <form
@@ -63,7 +74,7 @@ function ProfileCard({ me }: { me: User }) {
           }}
         >
           <div className="flex-1">
-            <Field label="Имя" htmlFor="full_name">
+            <Field label="Имя или никнейм" htmlFor="full_name" hint="Видно коллегам по команде. Можно поменять в любой момент.">
               <Input id="full_name" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
             </Field>
           </div>
@@ -327,12 +338,16 @@ function PlanCard() {
     <Card>
       <CardHeader>
         <CardTitle>Тариф</CardTitle>
-        <CardDescription>Полная аналитика доступна на любом тарифе</CardDescription>
+        <CardDescription>
+          {ent?.status === "trial" && ent.period_end
+            ? `Пробный период до ${new Date(ent.period_end).toLocaleDateString("ru-RU")}`
+            : ent?.plan.description}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="text-2xl font-bold tracking-tight">{ent?.plan.name ?? "…"}</span>
-          {ent && <Badge variant={ent.plan.code === "FREE" ? "secondary" : "success"}>{ent.plan.code === "FREE" ? "бесплатно" : "активен"}</Badge>}
+          {ent && <Badge variant={ent.plan.code === "FREE" ? "secondary" : "success"}>{ent.plan.code === "FREE" ? "бесплатно" : ent.status === "trial" ? "пробный" : "активен"}</Badge>}
         </div>
         <Button variant="outline" asChild>
           <Link href="/plans">Сравнить тарифы</Link>

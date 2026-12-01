@@ -54,3 +54,10 @@ export function setPlan(email: string, code: string): void {
     stdio: "pipe",
   });
 }
+
+export function makeAdmin(email: string): void {
+  execFileSync("docker", ["compose", "exec", "-T", "api", "python", "-m", "app.cli.make_admin", email], {
+    cwd: path.resolve(__dirname, "../.."),
+    stdio: "pipe",
+  });
+}

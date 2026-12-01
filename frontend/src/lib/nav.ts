@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Search,
   Settings,
+  ShieldCheck,
   Star,
   Users,
   type LucideIcon,
@@ -22,6 +23,8 @@ export type NavItem = {
   description?: string;
   /** Plan feature required; the menu shows the plan name when the user lacks it. */
   requires?: { feature: string; plan: string };
+  /** Visible only to administrators. */
+  adminOnly?: boolean;
   /** Shown in the mobile bottom bar when set. */
   mobile?: string;
 };
@@ -59,4 +62,5 @@ export const NAV: NavItem[] = [
   { href: "/team", label: "Команда", icon: Users, requires: { feature: "teams", plan: "Бизнес" } },
   { href: "/plans", label: "Тарифы", icon: Gem },
   { href: "/settings", label: "Настройки", icon: Settings },
+  { href: "/admin", label: "Админка", icon: ShieldCheck, adminOnly: true },
 ];

@@ -39,6 +39,8 @@ class Plan(UUIDPk, Timestamps, Base):
     name: Mapped[str] = mapped_column(String(100))
     description: Mapped[str | None] = mapped_column(Text)
     price_month: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    # Price per month when paid for a year (shown as "≈ N ₽/мес при оплате за год").
+    price_month_yearly: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     features: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     limits: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     sort_order: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")

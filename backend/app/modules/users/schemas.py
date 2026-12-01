@@ -42,6 +42,7 @@ class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
+    public_id: int
     email: str
     full_name: str | None
     role: str
@@ -59,6 +60,7 @@ class UserOut(BaseModel):
             obj = cast(Any, data)
             return {
                 "id": obj.id,
+                "public_id": obj.public_id,
                 "email": obj.email,
                 "full_name": obj.full_name,
                 "role": obj.role,

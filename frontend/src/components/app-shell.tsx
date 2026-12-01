@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const nav = (onNavigate?: () => void) => (
     <nav className="flex flex-col gap-0.5" aria-label="Разделы">
-      {NAV.map((item) => (
+      {NAV.filter((item) => !item.adminOnly || me.role === "admin").map((item) => (
         <NavLink
           key={item.href}
           item={item}
@@ -111,10 +111,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="-mx-1 flex-1 overflow-y-auto px-1">{nav()}</div>
           <div className="glass-subtle mt-4 rounded-2xl p-3">
             <div className="flex items-center gap-3">
-              <Avatar name={me.full_name || me.email} />
+              <Avatar name={me.full_name || "П"} />
               <div className="min-w-0 flex-1 text-sm">
-                <div className="truncate font-semibold">{me.full_name || "Без имени"}</div>
-                <div className="truncate text-xs text-muted-foreground">{me.email}</div>
+                <div className="truncate font-semibold">{me.full_name || `Пользователь ${me.public_id}`}</div>
+                <div className="truncate text-xs text-muted-foreground">ID {me.public_id}</div>
               </div>
             </div>
             <div className="mt-3 flex items-center justify-between">
@@ -150,10 +150,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           />
           <div className="glass-strong absolute inset-y-3 right-3 flex w-[min(86vw,330px)] flex-col rounded-3xl p-4">
             <div className="mb-4 flex items-center gap-3">
-              <Avatar name={me.full_name || me.email} />
+              <Avatar name={me.full_name || "П"} />
               <div className="min-w-0 flex-1 text-sm">
-                <div className="truncate font-semibold">{me.full_name || "Без имени"}</div>
-                <div className="truncate text-xs text-muted-foreground">{me.email}</div>
+                <div className="truncate font-semibold">{me.full_name || `Пользователь ${me.public_id}`}</div>
+                <div className="truncate text-xs text-muted-foreground">ID {me.public_id}</div>
               </div>
               <Button variant="ghost" size="icon" aria-label="Закрыть меню" onClick={() => setMenuOpen(false)}>
                 <X />

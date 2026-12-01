@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter
 
 from app.core.deps import DbSession
@@ -15,6 +17,7 @@ def _plan_out(p: Plan) -> PlanOut:
         name=p.name,
         description=p.description,
         price_month=p.price_month,
+        price_month_yearly=p.price_month_yearly,
         features=p.features,
         limits=p.limits,
     )
@@ -25,8 +28,17 @@ async def list_plans(session: DbSession) -> list[PlanOut]:
     return [_plan_out(p) for p in await service.list_plans(session)]
 
 
+async def _entitlements_out(session: DbSession, user_id: uuid.UUID) -> EntitlementsOut:
+    ent = await service.get_entitlements(session, user_id)
+    return EntitlementsOut(
+        plan=_plan_out(ent.plan),
+        status=ent.status,
+        period_end=ent.period_end,
+        # Payments arrive at stage 9; until then paid plans are assigned by an administrator.
+        billing_available=False,
+    )
+
+
 @router.get("/subscriptions/me")
 async def my_subscription(user: CurrentUser, session: DbSession) -> EntitlementsOut:
-    ent = await service.get_entitlements(session, user.id)
-    # Payments arrive at stage 9; until then plans are assigned by an administrator.
-    return EntitlementsOut(plan=_plan_out(ent.plan), status=ent.status, billing_available=False)
+    return await _entitlements_out(session, user.id)
