@@ -31,9 +31,9 @@ from app.modules.users.public import User
 FEATURE_PLATFORM_DEALS = "platform_deals"
 LIMIT_OWN_CARS = "own_cars_per_month"
 # Fields a plan without `platform_deals` never receives for platform-found listings.
-LOCKED_FIELDS = ["price", "mileage", "city", "photos", "description", "source_url", "seller", "vin"]
+LOCKED_FIELDS = ["mileage", "city", "description", "source_url", "seller", "vin", "price_history"]
 # Filters that would let a locked user bisect hidden values.
-LOCKED_FILTERS = ["price_from", "price_to", "mileage_from", "mileage_to", "geo.radius", "sort.price"]
+LOCKED_FILTERS = ["mileage_from", "mileage_to", "geo.radius"]
 
 
 class QuotaExceeded(AppError):
@@ -91,15 +91,16 @@ def _apply_filters(stmt: Select[Any], f: SearchFilters, locked: bool, center: An
         conds.append(Listing.year >= f.year_from)
     if f.year_to:
         conds.append(Listing.year <= f.year_to)
+    # Price is visible on every plan (owner decision), so price filters are always allowed.
+    if f.price_from is not None:
+        conds.append(Listing.price >= f.price_from)
+    if f.price_to is not None:
+        conds.append(Listing.price <= f.price_to)
     if not locked:
         if f.mileage_from is not None:
             conds.append(Listing.mileage >= f.mileage_from)
         if f.mileage_to is not None:
             conds.append(Listing.mileage <= f.mileage_to)
-        if f.price_from is not None:
-            conds.append(Listing.price >= f.price_from)
-        if f.price_to is not None:
-            conds.append(Listing.price <= f.price_to)
     for column, values in (
         (Listing.body_type, f.body_types),
         (Listing.engine_type, f.engine_types),
@@ -169,7 +170,7 @@ def _card(row: Any, viewer: Viewer, distance_km: float | None = None) -> Listing
         year=listing.year,
         mileage=_round_mileage(listing.mileage) if locked else listing.mileage,
         mileage_rounded=locked,
-        price=None if locked else listing.price,
+        price=listing.price,
         region=row.region_name,
         city=None if locked else row.city_name,
         distance_km=None if locked else distance_km,
@@ -179,7 +180,7 @@ def _card(row: Any, viewer: Viewer, distance_km: float | None = None) -> Listing
         seller_type=None if locked else listing.seller_type,
         condition_status=listing.condition_status,
         photo_count=listing.photo_count,
-        main_photo=None if locked else row.main_photo,
+        main_photo=row.main_photo,
         is_demo=listing.is_demo,
         is_mine=mine,
         source=row.source_name,
@@ -227,7 +228,7 @@ def _base_select(extra: list[Any] | None = None) -> Select[Any]:
 async def search(session: AsyncSession, viewer: Viewer, data: SearchIn) -> SearchOut:
     f = data.filters
     locked = f.scope == "market" and not viewer.sees_platform_deals
-    sort = "published_desc" if locked and data.sort.startswith("price") else data.sort
+    sort = "published_desc" if locked and data.sort == "mileage_asc" else data.sort
 
     center = None
     if f.geo.mode == "radius" and f.geo.city_id and not locked:
@@ -293,9 +294,16 @@ async def detail(session: AsyncSession, viewer: Viewer, listing_id: uuid.UUID) -
     card = _card(row, viewer)
     locked = card.locked
     history: list[PricePoint] = []
-    photos: list[str] = []
     duplicates: list[uuid.UUID] = []
     vin_masked = None
+    # Photos are visible on every plan (owner decision); contacts and history are not.
+    photos: list[str] = [
+        u
+        for u in await session.scalars(
+            select(Image.source_url).where(Image.listing_id == listing.id).order_by(Image.sort_order)
+        )
+        if u
+    ]
     if not locked:
         history = [
             PricePoint(at=s.snapshot_at, price=s.price, change=s.change)
@@ -304,13 +312,6 @@ async def detail(session: AsyncSession, viewer: Viewer, listing_id: uuid.UUID) -
                 .where(ListingSnapshot.listing_id == listing.id)
                 .order_by(ListingSnapshot.snapshot_at)
             )
-        ]
-        photos = [
-            u
-            for u in await session.scalars(
-                select(Image.source_url).where(Image.listing_id == listing.id).order_by(Image.sort_order)
-            )
-            if u
         ]
         if listing.vehicle_id:
             vehicle = await session.get(Vehicle, listing.vehicle_id)

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Car, Copy, ExternalLink, ImageOff, Lock, MapPin } from "lucide-react";
+import { ArrowLeft, Car, Copy, ExternalLink, Lock, MapPin } from "lucide-react";
 import { Suspense, useState } from "react";
 import { DemoBanner, Disclaimer } from "@/components/disclaimer";
 import { Alert } from "@/components/ui/alert";
@@ -43,16 +43,6 @@ function Spec({ label, value }: { label: string; value: React.ReactNode }) {
 
 function Gallery({ l }: { l: ListingDetailT }) {
   const [i, setI] = useState(0);
-  if (l.locked) {
-    return (
-      <div className="relative grid h-64 place-items-center overflow-hidden rounded-3xl bg-[linear-gradient(135deg,var(--blob-1),var(--blob-2),var(--blob-3))] sm:h-80">
-        <div className="absolute inset-0 backdrop-blur-2xl" aria-hidden />
-        <span className="glass-strong relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
-          <ImageOff className="size-4" aria-hidden /> Фото открываются на платном тарифе
-        </span>
-      </div>
-    );
-  }
   if (!l.photos.length) {
     return (
       <div className="glass grid h-64 place-items-center rounded-3xl sm:h-80">
@@ -157,14 +147,17 @@ function ListingView() {
             </CardHeader>
             <CardContent className="space-y-4">
               {l.locked ? (
-                <Tile className="space-y-3 text-center">
-                  <Lock className="mx-auto size-6 text-primary" aria-hidden />
-                  <p className="font-semibold">Цена, фото, город и ссылка на продавца скрыты</p>
-                  <p className="text-sm text-muted-foreground">Откройте все находки платформы на платном тарифе.</p>
-                  <Button asChild className="w-full">
-                    <Link href="/plans">Открыть на тарифе «Старт»</Link>
-                  </Button>
-                </Tile>
+                <>
+                  <div className="text-3xl font-bold tracking-tight tabular-nums">{rub(l.price)}</div>
+                  <Tile className="space-y-3 text-center">
+                    <Lock className="mx-auto size-6 text-primary" aria-hidden />
+                    <p className="font-semibold">Продавец, город и ссылка на объявление скрыты</p>
+                    <p className="text-sm text-muted-foreground">Чтобы перейти к объявлению и купить машину, подключите тариф «Старт».</p>
+                    <Button asChild className="w-full">
+                      <Link href="/plans">Открыть на тарифе «Старт»</Link>
+                    </Button>
+                  </Tile>
+                </>
               ) : (
                 <>
                   <div>

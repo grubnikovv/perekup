@@ -71,7 +71,7 @@ export default function SearchPage() {
       {hasDemo && <div className="mb-4"><DemoBanner /></div>}
       {locked && (
         <Alert variant="info" className="mb-4" title="Вы видите превью находок">
-          Цена, фото, город и ссылка на продавца открываются на платных тарифах. Свои машины можно разобрать полностью в
+          Продавец, город и ссылка на объявление открываются на платных тарифах. Свои машины можно разобрать полностью в
           разделе <Link href="/my-cars" className="font-medium underline">«Мои машины»</Link>.{" "}
           <Link href="/plans" className="font-medium underline">Тарифы</Link>
         </Alert>
@@ -93,9 +93,9 @@ export default function SearchPage() {
               </Button>
               <Select aria-label="Сортировка" className="h-9 w-auto rounded-full" value={sort} onChange={(e) => setSort(e.target.value as SearchIn["sort"])}>
                 {SORTS.map(([v, l]) => (
-                  <option key={v} value={v} disabled={locked && v.startsWith("price")}>
+                  <option key={v} value={v} disabled={locked && v === "mileage_asc"}>
                     {l}
-                    {locked && v.startsWith("price") ? " 🔒" : ""}
+                    {locked && v === "mileage_asc" ? " 🔒" : ""}
                   </option>
                 ))}
               </Select>

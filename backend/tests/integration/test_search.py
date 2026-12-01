@@ -95,23 +95,26 @@ async def test_free_plan_gets_teaser_only(client: Client, demo: None) -> None:
     assert res["locked_filters"]
     for c in res["items"]:
         assert c["locked"] is True
-        assert c["price"] is None
+        assert c["price"] is not None  # owner decision: price is visible on FREE
         assert c["city"] is None
-        assert c["main_photo"] is None
         assert c["seller_type"] is None
         assert c["mileage"] % 10_000 == 0
         assert c["mileage_rounded"] is True
         assert c["region"]
         assert c["model"]
         assert c["year"]
-    # Price filters can't be used to bisect the hidden price: they are ignored.
+    # Price filters work; mileage filters can't be used to bisect the hidden exact mileage.
     unfiltered = await _search(client, limit=1)
-    filtered = await _search(client, filters={"price_from": "100", "price_to": "200"}, limit=1)
+    assert (await _search(client, filters={"price_from": "100", "price_to": "200"}, limit=1))["total"] == 0
+    filtered = await _search(client, filters={"mileage_from": 1, "mileage_to": 2}, limit=1)
     assert filtered["total"] == unfiltered["total"]
+    by_price = await _search(client, sort="price_asc", limit=20)
+    prices = [float(c["price"]) for c in by_price["items"]]
+    assert prices == sorted(prices)
     detail = (await client.get(f"{API}/listings/{res['items'][0]['id']}")).json()
     assert detail["description"] is None
     assert detail["source_url"] is None
-    assert detail["photos"] == []
+    assert detail["city"] is None
     assert detail["price_history"] == []
     assert detail["vin_masked"] is None
 

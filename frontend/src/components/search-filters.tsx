@@ -121,7 +121,7 @@ export function SearchFilters({
         </div>
       </Section>
 
-      <Section title="Цена, ₽" locked={locked}>
+      <Section title="Цена, ₽">
         <div className="grid grid-cols-2 gap-2">
           <Input inputMode="numeric" placeholder="от" aria-label="Цена от" value={value.price_from ?? ""} onChange={(e) => set({ price_from: e.target.value || undefined })} />
           <Input inputMode="numeric" placeholder="до" aria-label="Цена до" value={value.price_to ?? ""} onChange={(e) => set({ price_to: e.target.value || undefined })} />

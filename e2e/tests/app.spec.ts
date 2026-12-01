@@ -123,7 +123,8 @@ test("поиск: бесплатный тариф видит превью, пл�
   await page.goto("/search");
   await expect(page.getByText("Демонстрационные данные").first()).toBeVisible();
   await expect(page.getByText(/^Найдено: \d/)).toBeVisible();
-  await expect(page.getByText("Цена скрыта").first()).toBeVisible();
+  await expect(page.getByText("Продавец и ссылка — на «Старте»").first()).toBeVisible();
+  await expect(page.locator("article").first().getByText(/₽/)).toBeVisible(); // price is visible on FREE
 
   // Own car on the free plan: full analysis.
   await page.goto("/my-cars");
@@ -141,7 +142,7 @@ test("поиск: бесплатный тариф видит превью, пл�
 
   setPlan(email, "START");
   await page.goto("/search");
-  await expect(page.getByText("Цена скрыта")).toHaveCount(0);
+  await expect(page.getByText("Продавец и ссылка — на «Старте»")).toHaveCount(0);
   await expect(page.locator("article").first().getByText(/₽/)).toBeVisible();
   await page.locator("article").first().getByRole("heading").click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

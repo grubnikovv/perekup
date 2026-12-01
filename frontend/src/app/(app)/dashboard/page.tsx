@@ -58,7 +58,7 @@ export default function DashboardPage() {
               <h2 id="finds" className="text-xl font-semibold tracking-tight">Свежие находки</h2>
               <p className="text-sm text-muted-foreground">
                 {locked
-                  ? "Превью: цена, фото и ссылка на продавца открываются на платных тарифах."
+                  ? "Чтобы перейти к объявлению и связаться с продавцом, нужен тариф «Старт»."
                   : "Последние объявления из подключённых источников."}
               </p>
             </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Car, Copy, ImageOff, Lock, MapPin } from "lucide-react";
+import { Car, Copy, Lock, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ListingCardT } from "@/lib/api/client";
@@ -7,16 +7,6 @@ import { SELLER, TRANSMISSION, ago, km, rub } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 function Photo({ card }: { card: ListingCardT }) {
-  if (card.locked) {
-    return (
-      <div className="relative grid h-40 place-items-center overflow-hidden bg-[linear-gradient(135deg,var(--blob-1),var(--blob-2),var(--blob-3))]">
-        <div className="absolute inset-0 backdrop-blur-2xl" aria-hidden />
-        <span className="glass-strong relative flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium">
-          <ImageOff className="size-3.5" aria-hidden /> Фото на платном тарифе
-        </span>
-      </div>
-    );
-  }
   if (card.main_photo) {
     // eslint-disable-next-line @next/next/no-img-element -- external listing photos, no optimizer on static hosting
     return <img src={card.main_photo} alt="" loading="lazy" className="h-40 w-full object-cover" />;
@@ -60,13 +50,7 @@ export function ListingCard({ card }: { card: ListingCardT }) {
           </p>
         </div>
         <div className="flex items-end justify-between gap-2">
-          {card.locked ? (
-            <span className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-              <Lock className="size-3.5" aria-hidden /> Цена скрыта
-            </span>
-          ) : (
-            <span className="text-xl font-bold tracking-tight tabular-nums">{rub(card.price)}</span>
-          )}
+          <span className="text-xl font-bold tracking-tight tabular-nums">{rub(card.price)}</span>
           <span className="text-xs text-muted-foreground">{ago(card.published_at)}</span>
         </div>
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -80,8 +64,10 @@ export function ListingCard({ card }: { card: ListingCardT }) {
           {card.seller_type && <span className="shrink-0">{SELLER[card.seller_type] ?? card.seller_type}</span>}
         </div>
         {card.locked && (
-          <Button size="sm" className={cn("mt-auto w-full")} asChild>
-            <Link href="/plans">Открыть на тарифе «Старт»</Link>
+          <Button size="sm" variant="outline" className={cn("mt-auto w-full")} asChild>
+            <Link href="/plans">
+              <Lock /> Продавец и ссылка — на «Старте»
+            </Link>
           </Button>
         )}
       </div>

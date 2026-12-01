@@ -80,7 +80,7 @@ const CARS: Car[] = [];
   }
 }
 
-const LOCKED = ["price", "mileage", "city", "photos", "description", "source_url", "seller", "vin"];
+const LOCKED = ["mileage", "city", "description", "source_url", "seller", "vin", "price_history"];
 
 function redact(c: Car, locked: boolean): ListingDetailT {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -88,9 +88,9 @@ function redact(c: Car, locked: boolean): ListingDetailT {
   const isLocked = locked && !owner;
   if (!isLocked) return { ...rest, is_mine: owner };
   return {
-    ...rest, is_mine: false, locked: true, locked_fields: LOCKED, price: null, city: null, seller_type: null,
+    ...rest, is_mine: false, locked: true, locked_fields: LOCKED, city: null, seller_type: null,
     mileage: c.mileage === null ? null : Math.round(c.mileage / 10_000) * 10_000, mileage_rounded: true,
-    description: null, source_url: null, photos: [], price_history: [], duplicates: [],
+    description: null, source_url: null, price_history: [], duplicates: [],
   };
 }
 
@@ -106,17 +106,16 @@ export function previewSearch(body: { filters?: F; sort?: string; limit?: number
     .filter((c) => (!f.year_from || (c.year ?? 0) >= Number(f.year_from)) && (!f.year_to || (c.year ?? 0) <= Number(f.year_to)))
     .filter((c) => inArr(f.transmissions, c.transmission) && inArr(f.seller_types, c.seller_type))
     .filter((c) => !f.fresh_hours || new Date(c.published_at).getTime() > now - Number(f.fresh_hours) * 3_600_000);
+  list = list.filter((c) => (!f.price_from || Number(c.price) >= Number(f.price_from)) && (!f.price_to || Number(c.price) <= Number(f.price_to)));
   if (!isLocked) {
-    list = list
-      .filter((c) => (!f.price_from || Number(c.price) >= Number(f.price_from)) && (!f.price_to || Number(c.price) <= Number(f.price_to)))
-      .filter((c) => (!f.mileage_from || (c.mileage ?? 0) >= Number(f.mileage_from)) && (!f.mileage_to || (c.mileage ?? 0) <= Number(f.mileage_to)));
+    list = list.filter((c) => (!f.mileage_from || (c.mileage ?? 0) >= Number(f.mileage_from)) && (!f.mileage_to || (c.mileage ?? 0) <= Number(f.mileage_to)));
   }
   if (f.geo?.mode === "regions") list = list.filter((c) => inArr(f.geo?.region_ids, c.region_id));
   if (f.geo?.mode === "radius" && f.geo.city_id && !isLocked) {
     const region = CITY_LIST.find((c) => c.id === f.geo?.city_id)?.region_id;
     list = list.filter((c) => c.region_id === region);
   }
-  const sort = isLocked && String(body.sort).startsWith("price") ? "published_desc" : body.sort ?? "published_desc";
+  const sort = isLocked && body.sort === "mileage_asc" ? "published_desc" : body.sort ?? "published_desc";
   const key: Record<string, (c: Car) => number> = {
     published_desc: (c) => -new Date(c.published_at).getTime(),
     price_asc: (c) => Number(c.price),
@@ -132,7 +131,7 @@ export function previewSearch(body: { filters?: F; sort?: string; limit?: number
     items: page.map((c) => redact(c, locked) as ListingCardT),
     next_cursor: offset + limit < list.length ? String(offset + limit) : null,
     total: list.length,
-    locked_filters: isLocked ? ["price_from", "price_to", "mileage_from", "mileage_to", "geo.radius", "sort.price"] : [],
+    locked_filters: isLocked ? ["mileage_from", "mileage_to", "geo.radius"] : [],
     demo_mode: true,
   };
 }

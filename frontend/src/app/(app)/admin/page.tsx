@@ -168,9 +168,11 @@ export default function AdminPage() {
                 <span className="text-sm text-muted-foreground">Сейчас</span>
                 <span className="flex items-center gap-2">
                   <b>{found.plan_name}</b>
-                  <Badge variant={found.plan_code === "FREE" ? "secondary" : "success"}>
-                    {found.plan_until ? `до ${new Date(found.plan_until).toLocaleDateString("ru-RU")}` : found.plan_code === "FREE" ? "бесплатный" : "бессрочно"}
-                  </Badge>
+                  {found.plan_code !== "FREE" && (
+                    <Badge variant="success">
+                      {found.plan_until ? `до ${new Date(found.plan_until).toLocaleDateString("ru-RU")}` : "бессрочно"}
+                    </Badge>
+                  )}
                 </span>
               </Tile>
               <div className="grid gap-3 sm:grid-cols-2">

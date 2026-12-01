@@ -46,7 +46,7 @@ const STYLE: Record<
       { icon: Sparkles, text: "Лента выгодных находок и сколько на них заработать" },
       { icon: Car, text: `Полный разбор своих машин: ${lim(p, "own_cars_per_month")} в месяц` },
       { icon: BadgeCheck, text: `Учёт до ${lim(p, "deals")} сделок` },
-      { icon: EyeOff, text: "Фото, цена и ссылка на продавца у находок скрыты", muted: true },
+      { icon: EyeOff, text: "Продавец и ссылка на объявление скрыты", muted: true },
     ],
   },
   START: {
@@ -55,7 +55,7 @@ const STYLE: Record<
     accent: "from-sky-500/35 to-blue-500/10",
     ring: "",
     perks: (p) => [
-      { icon: Car, text: "Все находки целиком: фото, цена, ссылка на продавца" },
+      { icon: Car, text: "Переход к объявлению и продавцу — можно покупать" },
       { icon: Bell, text: "Мгновенные уведомления в Telegram" },
       { icon: Search, text: `${lim(p, "saved_searches")} сохранённых поисков с мониторингом` },
       { icon: Camera, text: `${lim(p, "photo_ai_per_month")} ИИ-анализов фото в месяц` },
@@ -196,7 +196,8 @@ type Row = { label: string; value: (p: Plan) => string | boolean };
 const num = (v: unknown) => (v === null || v === undefined ? "∞" : String(v));
 const ROWS: Row[] = [
   { label: "Лента находок и сумма заработка", value: (p) => !!p.features.deals_teaser },
-  { label: "Фото, цена, ссылка на продавца", value: (p) => !!p.features.platform_deals },
+  { label: "Цены и фото находок", value: () => true },
+  { label: "Продавец, город, ссылка на объявление", value: (p) => !!p.features.platform_deals },
   { label: "Разбор своих машин в месяц", value: (p) => num(p.limits.own_cars_per_month) },
   { label: "Мгновенные уведомления в Telegram", value: (p) => !!p.features.instant_alerts },
   { label: "Сохранённые поиски", value: (p) => (p.limits.saved_searches ? num(p.limits.saved_searches) : false) },
