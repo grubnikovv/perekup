@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { ENTITLEMENTS_KEY, hasFeature, useEntitlements } from "@/hooks/use-entitlements";
+import { hasFeature, useEntitlements } from "@/hooks/use-entitlements";
 import { useMe } from "@/hooks/use-me";
 import { Alert } from "@/components/ui/alert";
 import {
@@ -296,8 +296,8 @@ function TeamLocked() {
             variant="outline"
             onClick={async () => {
               await apiPost("/__preview/plan", { code: "BUSINESS" });
-              await qc.invalidateQueries({ queryKey: ENTITLEMENTS_KEY });
-              await qc.invalidateQueries({ queryKey: ["orgs"] });
+              // The plan changes what every screen may show: refetch everything.
+              await qc.invalidateQueries();
             }}
           >
             Предпросмотр: включить «Бизнес»

@@ -97,6 +97,7 @@ const DURATIONS = [
 ] as const;
 
 export default function AdminPage() {
+  const qc = useQueryClient();
   const { data: me } = useMe();
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<AdminUser | null>(null);
@@ -115,6 +116,7 @@ export default function AdminPage() {
     mutationFn: () => apiPost<AdminUser>("/admin/users/plan", { user: String(found?.public_id), plan, days: days ? Number(days) : null }),
     onSuccess: (u) => {
       setFound(u);
+      qc.invalidateQueries();
       toast.success(`Тариф «${u.plan_name}» выдан`);
     },
     onError: (e) => toast.error(err(e)),
