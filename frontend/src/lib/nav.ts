@@ -3,6 +3,7 @@ import {
   Bookmark,
   Calculator,
   Gavel,
+  Gem,
   Handshake,
   LayoutDashboard,
   Search,
@@ -19,6 +20,8 @@ export type NavItem = {
   /** Development stage that delivers the section (ТЗ §22). Undefined = works now. */
   stage?: number;
   description?: string;
+  /** Plan feature required; the menu shows the plan name when the user lacks it. */
+  requires?: { feature: string; plan: string };
   /** Shown in the mobile bottom bar when set. */
   mobile?: string;
 };
@@ -53,6 +56,7 @@ export const NAV: NavItem[] = [
     href: "/cost-profiles", label: "Профили расходов", icon: Calculator, stage: 3,
     description: "Ваши типовые расходы на ремонт, перегон, оформление и подготовку для расчёта прибыли.",
   },
-  { href: "/team", label: "Команда", icon: Users },
+  { href: "/team", label: "Команда", icon: Users, requires: { feature: "teams", plan: "Бизнес" } },
+  { href: "/plans", label: "Тарифы", icon: Gem },
   { href: "/settings", label: "Настройки", icon: Settings },
 ];

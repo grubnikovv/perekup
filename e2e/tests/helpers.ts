@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
@@ -43,4 +45,12 @@ export async function login(page: Page, email: string): Promise<void> {
   await page.getByLabel("Пароль").fill(PASSWORD);
   await page.getByRole("button", { name: "Войти" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
+}
+
+/** Assign a plan through the admin CLI inside the api container (online payments arrive at stage 9). */
+export function setPlan(email: string, code: string): void {
+  execFileSync("docker", ["compose", "exec", "-T", "api", "python", "-m", "app.cli.set_plan", email, code], {
+    cwd: path.resolve(__dirname, "../.."),
+    stdio: "pipe",
+  });
 }

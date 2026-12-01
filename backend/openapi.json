@@ -1209,6 +1209,52 @@
           }
         }
       }
+    },
+    "/api/v1/plans": {
+      "get": {
+        "tags": [
+          "subscriptions"
+        ],
+        "summary": "List Plans",
+        "operationId": "list_plans_api_v1_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Plans Api V1 Plans Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/subscriptions/me": {
+      "get": {
+        "tags": [
+          "subscriptions"
+        ],
+        "summary": "My Subscription",
+        "operationId": "my_subscription_api_v1_subscriptions_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementsOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1306,6 +1352,28 @@
           "email"
         ],
         "title": "EmailIn"
+      },
+      "EntitlementsOut": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlanOut"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "billing_available": {
+            "type": "boolean",
+            "title": "Billing Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "status",
+          "billing_available"
+        ],
+        "title": "EntitlementsOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -1519,6 +1587,18 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "plan_active": {
+            "type": "boolean",
+            "title": "Plan Active"
+          },
+          "seats_limit": {
+            "type": "integer",
+            "title": "Seats Limit"
+          },
+          "seats_used": {
+            "type": "integer",
+            "title": "Seats Used"
           }
         },
         "type": "object",
@@ -1527,7 +1607,10 @@
           "name",
           "owner_id",
           "my_role",
-          "created_at"
+          "created_at",
+          "plan_active",
+          "seats_limit",
+          "seats_used"
         ],
         "title": "OrganizationOut"
       },
@@ -1571,6 +1654,60 @@
           "password"
         ],
         "title": "PasswordResetIn"
+      },
+      "PlanOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "price_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Month"
+          },
+          "features": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Features"
+          },
+          "limits": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "description",
+          "price_month",
+          "features",
+          "limits"
+        ],
+        "title": "PlanOut"
       },
       "QuietHours": {
         "properties": {

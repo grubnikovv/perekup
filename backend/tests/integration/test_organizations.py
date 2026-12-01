@@ -6,7 +6,7 @@ from sqlalchemy.exc import DBAPIError
 
 from app.core.db import get_sessionmaker
 from app.modules.audit_logs.models import AuditLog
-from tests.conftest import Client, last_token, make_client, signup
+from tests.conftest import Client, grant_plan, last_token, make_client, signup, signup_business
 
 API = "/api/v1"
 
@@ -14,7 +14,7 @@ API = "/api/v1"
 async def _team(
     owner: Client, member: Client, role: str = "member", email: str = "member@example.com"
 ) -> dict[str, Any]:
-    await signup(owner, "owner@example.com")
+    await signup_business(owner, "owner@example.com")
     org: dict[str, Any] = (await owner.post(f"{API}/organizations", json={"name": "Перекуп-Команда"})).json()
     r = await owner.post(f"{API}/organizations/{org['id']}/invites", json={"email": email, "role": role})
     assert r.status_code == 201, r.text
@@ -26,7 +26,7 @@ async def _team(
 
 
 async def test_create_and_list(client: Client) -> None:
-    await signup(client, "a@example.com")
+    await signup_business(client, "a@example.com")
     r = await client.post(f"{API}/organizations", json={"name": "Автоподбор"})
     assert r.status_code == 201
     assert r.json()["my_role"] == "owner"
@@ -35,7 +35,7 @@ async def test_create_and_list(client: Client) -> None:
 
 
 async def test_isolation_between_users(client: Client, other_client: Client) -> None:
-    await signup(client, "a@example.com")
+    await signup_business(client, "a@example.com")
     org = (await client.post(f"{API}/organizations", json={"name": "Команда А"})).json()
     await signup(other_client, "b@example.com")
     oid = org["id"]
@@ -64,7 +64,7 @@ async def test_invite_flow_and_members(client: Client, other_client: Client) -> 
 
 
 async def test_invite_for_other_email_is_rejected(client: Client, other_client: Client) -> None:
-    await signup(client, "owner@example.com")
+    await signup_business(client, "owner@example.com")
     org = (await client.post(f"{API}/organizations", json={"name": "Команда Т"})).json()
     await client.post(f"{API}/organizations/{org['id']}/invites", json={"email": "invited@example.com"})
     await signup(other_client, "intruder@example.com")
@@ -73,7 +73,7 @@ async def test_invite_for_other_email_is_rejected(client: Client, other_client: 
 
 
 async def test_invite_is_single_use_and_revocable(client: Client, other_client: Client) -> None:
-    await signup(client, "owner@example.com")
+    await signup_business(client, "owner@example.com")
     org = (await client.post(f"{API}/organizations", json={"name": "Команда Т"})).json()
     inv = (await client.post(f"{API}/organizations/{org['id']}/invites", json={"email": "x@example.com"})).json()
     token = last_token("invites/accept")
@@ -124,6 +124,7 @@ async def test_owner_cannot_leave_but_can_transfer(client: Client, other_client:
     me = (await client.get(f"{API}/users/me")).json()["id"]
     member_id = (await other_client.get(f"{API}/users/me")).json()["id"]
     assert (await client.delete(f"{API}/organizations/{oid}/members/{me}")).status_code == 409
+    await grant_plan("member@example.com", "BUSINESS")  # the team runs on its owner's plan
     r = await client.post(f"{API}/organizations/{oid}/transfer-ownership", json={"user_id": member_id})
     assert r.status_code == 204
     assert (await other_client.get(f"{API}/organizations/{oid}")).json()["my_role"] == "owner"
@@ -134,7 +135,7 @@ async def test_owner_cannot_leave_but_can_transfer(client: Client, other_client:
 
 
 async def test_actions_are_audited_and_audit_is_append_only(client: Client) -> None:
-    await signup(client, "a@example.com")
+    await signup_business(client, "a@example.com")
     org = (await client.post(f"{API}/organizations", json={"name": "Команда А"})).json()
     await client.patch(f"{API}/organizations/{org['id']}", json={"name": "Команда Б"})
     async with get_sessionmaker()() as s:

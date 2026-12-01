@@ -50,19 +50,20 @@ export function ThemeToggle({ onChange }: { onChange?: (theme: Theme) => void })
       title={isDark ? "Включить светлую тему" : "Включить тёмную тему"}
       data-testid="theme-toggle"
       onClick={toggle}
-      className="glass-subtle group relative inline-flex h-9 w-[68px] shrink-0 items-center rounded-full p-0.5 transition-[background-color] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
+      // Geometry: 72px wide, 1px border, 3px padding → 64px track; 32px thumb travels exactly 32px.
+      className="glass-subtle group relative inline-flex h-10 w-[72px] shrink-0 items-center rounded-full p-[3px] !shadow-none transition-[background-color] duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring"
     >
       {/* Faint icons on the track */}
       <Sun
         className={cn(
-          "absolute left-2.5 size-3.5 text-muted-foreground transition-opacity duration-300",
+          "absolute left-[11px] size-3.5 text-muted-foreground transition-opacity duration-300",
           isDark ? "opacity-60" : "opacity-0",
         )}
         aria-hidden
       />
       <Moon
         className={cn(
-          "absolute right-2.5 size-3.5 text-muted-foreground transition-opacity duration-300",
+          "absolute right-[11px] size-3.5 text-muted-foreground transition-opacity duration-300",
           isDark ? "opacity-0" : "opacity-60",
         )}
         aria-hidden
@@ -71,8 +72,8 @@ export function ThemeToggle({ onChange }: { onChange?: (theme: Theme) => void })
       {/* Sliding thumb */}
       <span
         className={cn(
-          "relative grid size-8 place-items-center rounded-full bg-glass-strong shadow-[0_3px_10px_-2px_oklch(0_0_0/0.3),inset_0_1px_0_oklch(1_0_0/0.6)] ring-1 ring-glass-border",
-          "transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:scale-95",
+          "relative grid size-8 place-items-center rounded-full bg-white shadow-[0_2px_6px_-1px_oklch(0_0_0/0.25)] dark:bg-[oklch(0.36_0.03_265)] dark:shadow-[0_2px_8px_-1px_oklch(0_0_0/0.6)]",
+          "transition-transform duration-500 ease-[cubic-bezier(0.34,1.3,0.64,1)] group-active:scale-95",
           isDark ? "translate-x-8" : "translate-x-0",
         )}
         aria-hidden

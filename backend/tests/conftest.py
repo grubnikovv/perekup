@@ -62,7 +62,8 @@ async def _database() -> AsyncIterator[None]:
 
 @pytest.fixture(autouse=True)
 async def _clean_state() -> AsyncIterator[None]:
-    tables = ", ".join(t.name for t in metadata.sorted_tables)
+    # Reference data seeded by migrations (plans) survives between tests.
+    tables = ", ".join(t.name for t in metadata.sorted_tables if t.name not in {"plans"})
     async with get_sessionmaker()() as session:
         await session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         await session.commit()
@@ -120,6 +121,20 @@ async def register(client: Client, email: str, password: str = PASSWORD, **extra
     return await client.post("/api/v1/auth/register", json=payload)
 
 
+async def grant_plan(email: str, code: str) -> None:
+    """Assign a plan directly in the DB (payments arrive at stage 9)."""
+    from sqlalchemy import select
+
+    from app.modules.subscriptions.public import assign_plan
+    from app.modules.users.public import User
+
+    async with get_sessionmaker()() as session:
+        user = await session.scalar(select(User).where(User.email == email))
+        assert user is not None, email
+        await assign_plan(session, user.id, code)
+        await session.commit()
+
+
 async def signup(client: Client, email: str, password: str = PASSWORD) -> dict[str, Any]:
     """Register, verify email and log in. Returns the user JSON."""
     r = await register(client, email, password)
@@ -130,3 +145,10 @@ async def signup(client: Client, email: str, password: str = PASSWORD) -> dict[s
     assert r.status_code == 200, r.text
     data: dict[str, Any] = r.json()
     return data
+
+
+async def signup_business(client: Client, email: str) -> dict[str, Any]:
+    """Sign up and give the account the BUSINESS plan (teams)."""
+    user = await signup(client, email)
+    await grant_plan(email, "BUSINESS")
+    return user

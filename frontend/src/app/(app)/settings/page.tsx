@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
+import Link from "next/link";
+import { useEntitlements } from "@/hooks/use-entitlements";
 import { useMe, useSetMe } from "@/hooks/use-me";
 import { ApiError, apiDelete, apiGet, apiPatch, apiPost, type Session, type User } from "@/lib/api/client";
 
@@ -319,6 +321,27 @@ function DataCard({ me }: { me: User }) {
   );
 }
 
+function PlanCard() {
+  const { data: ent } = useEntitlements();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Тариф</CardTitle>
+        <CardDescription>Полная аналитика доступна на любом тарифе</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl font-bold tracking-tight">{ent?.plan.name ?? "…"}</span>
+          {ent && <Badge variant={ent.plan.code === "FREE" ? "secondary" : "success"}>{ent.plan.code === "FREE" ? "бесплатно" : "активен"}</Badge>}
+        </div>
+        <Button variant="outline" asChild>
+          <Link href="/plans">Сравнить тарифы</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SettingsPage() {
   const { data: me } = useMe();
   if (!me) return null;
@@ -327,6 +350,7 @@ export default function SettingsPage() {
       <PageHeader title="Настройки" />
       <div className="grid gap-4 xl:grid-cols-2">
         <ProfileCard me={me} />
+        <PlanCard />
         <PreferencesCard me={me} />
         <PasswordCard />
         <SessionsCard />

@@ -17,6 +17,9 @@ class OrganizationOut(BaseModel):
     owner_id: uuid.UUID
     my_role: str
     created_at: datetime
+    plan_active: bool
+    seats_limit: int
+    seats_used: int
 
 
 class MemberOut(BaseModel):

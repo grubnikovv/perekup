@@ -20,6 +20,7 @@ from app.modules.organizations.models import (
     OrgRole,
 )
 from app.modules.organizations.schemas import InviteIn, MemberOut, OrganizationOut
+from app.modules.subscriptions import public as subscriptions
 from app.modules.users.public import User
 
 
@@ -52,11 +53,61 @@ def require_role(member: OrganizationMember, minimum: OrgRole) -> None:
         raise Forbidden("Недостаточно прав в организации")
 
 
-def _out(org: Organization, role: str) -> OrganizationOut:
-    return OrganizationOut(id=org.id, name=org.name, owner_id=org.owner_id, my_role=role, created_at=org.created_at)
+async def _seats_used(session: AsyncSession, org_id: uuid.UUID, *, include_pending: bool) -> int:
+    members = await session.scalar(
+        select(func.count()).select_from(OrganizationMember).where(OrganizationMember.organization_id == org_id)
+    )
+    pending = 0
+    if include_pending:
+        pending = (
+            await session.scalar(
+                select(func.count())
+                .select_from(OrganizationInvite)
+                .where(
+                    OrganizationInvite.organization_id == org_id,
+                    OrganizationInvite.accepted_at.is_(None),
+                    OrganizationInvite.revoked_at.is_(None),
+                    OrganizationInvite.expires_at > _now(),
+                )
+            )
+            or 0
+        )
+    return int(members or 0) + int(pending)
+
+
+async def _owner_entitlements(session: AsyncSession, org: Organization) -> subscriptions.Entitlements:
+    """The team runs on its owner's plan: seats and the team feature come from there."""
+    return await subscriptions.get_entitlements(session, org.owner_id)
+
+
+async def _out(session: AsyncSession, org: Organization, role: str) -> OrganizationOut:
+    ent = await _owner_entitlements(session, org)
+    return OrganizationOut(
+        id=org.id,
+        name=org.name,
+        owner_id=org.owner_id,
+        my_role=role,
+        created_at=org.created_at,
+        plan_active=ent.has(subscriptions.FEATURE_TEAMS),
+        seats_limit=ent.limit(subscriptions.LIMIT_SEATS, 1),
+        seats_used=await _seats_used(session, org.id, include_pending=True),
+    )
+
+
+async def _require_team_plan(session: AsyncSession, org: Organization) -> subscriptions.Entitlements:
+    ent = await _owner_entitlements(session, org)
+    if not ent.has(subscriptions.FEATURE_TEAMS):
+        raise subscriptions.PlanRequired(
+            "У владельца команды нет тарифа «Бизнес»: добавлять новых участников сейчас нельзя. "
+            "Данные команды сохранены."
+        )
+    return ent
 
 
 async def create(session: AsyncSession, user: User, name: str) -> OrganizationOut:
+    ent = await subscriptions.get_entitlements(session, user.id)
+    if not ent.has(subscriptions.FEATURE_TEAMS):
+        raise subscriptions.PlanRequired("Команды доступны на тарифе «Бизнес»")
     org = Organization(name=name.strip(), owner_id=user.id)
     session.add(org)
     await session.flush()
@@ -69,7 +120,7 @@ async def create(session: AsyncSession, user: User, name: str) -> OrganizationOu
         actor_id=user.id,
         after={"name": org.name},
     )
-    return _out(org, OrgRole.OWNER)
+    return await _out(session, org, OrgRole.OWNER)
 
 
 async def list_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[OrganizationOut]:
@@ -79,14 +130,14 @@ async def list_for_user(session: AsyncSession, user_id: uuid.UUID) -> list[Organ
         .where(OrganizationMember.user_id == user_id)
         .order_by(Organization.created_at)
     )
-    return [_out(org, role) for org, role in rows.tuples()]
+    return [await _out(session, org, role) for org, role in rows.tuples()]
 
 
 async def get(session: AsyncSession, org_id: uuid.UUID, user_id: uuid.UUID) -> OrganizationOut:
     member = await get_membership(session, org_id, user_id)
     org = await session.get(Organization, org_id)
     assert org is not None
-    return _out(org, member.role)
+    return await _out(session, org, member.role)
 
 
 async def rename(session: AsyncSession, org_id: uuid.UUID, user_id: uuid.UUID, name: str) -> OrganizationOut:
@@ -105,7 +156,7 @@ async def rename(session: AsyncSession, org_id: uuid.UUID, user_id: uuid.UUID, n
         before=before,
         after={"name": org.name},
     )
-    return _out(org, member.role)
+    return await _out(session, org, member.role)
 
 
 async def delete_organization(session: AsyncSession, org_id: uuid.UUID, user_id: uuid.UUID) -> None:
@@ -200,6 +251,9 @@ async def transfer_ownership(
     target = await get_membership(session, org_id, new_owner_id)
     org = await session.get(Organization, org_id)
     assert org is not None
+    new_owner_plan = await subscriptions.get_entitlements(session, new_owner_id)
+    if not new_owner_plan.has(subscriptions.FEATURE_TEAMS):
+        raise subscriptions.PlanRequired("Передать команду можно только участнику с тарифом «Бизнес»")
     target.role = OrgRole.OWNER
     actor.role = OrgRole.ADMIN
     org.owner_id = new_owner_id
@@ -227,6 +281,27 @@ async def create_invite(
     )
     if already_member is not None:
         raise Conflict("Пользователь уже состоит в организации")
+    org = await session.get(Organization, org_id)
+    assert org is not None
+    ent = await _require_team_plan(session, org)
+    seats = ent.limit(subscriptions.LIMIT_SEATS, 1)
+    # A re-invite replaces the pending invite for the same email, so don't count that one twice.
+    same_email_pending = await session.scalar(
+        select(func.count())
+        .select_from(OrganizationInvite)
+        .where(
+            OrganizationInvite.organization_id == org_id,
+            OrganizationInvite.email == data.email,
+            OrganizationInvite.accepted_at.is_(None),
+            OrganizationInvite.revoked_at.is_(None),
+            OrganizationInvite.expires_at > _now(),
+        )
+    )
+    if await _seats_used(session, org_id, include_pending=True) - int(same_email_pending or 0) >= seats:
+        raise subscriptions.LimitReached(
+            f"На тарифе «{ent.plan.name}» в команде может быть до {seats} человек, включая владельца "
+            "и отправленные приглашения"
+        )
     # Re-inviting replaces the previous pending invitation.
     pending = await session.scalars(
         select(OrganizationInvite).where(
@@ -249,8 +324,6 @@ async def create_invite(
     )
     session.add(invite)
     await session.flush()
-    org = await session.get(Organization, org_id)
-    assert org is not None
     notifications.send_invite_email(data.email, org.name, token)
     await audit.record(
         session,
@@ -299,13 +372,15 @@ async def accept_invite(session: AsyncSession, user: User, token: str) -> Organi
     org = await session.get(Organization, invite.organization_id)
     if org is None:
         raise InvalidInvite()
-    invite.accepted_at = _now()
     existing = await session.scalar(
         select(OrganizationMember).where(
             OrganizationMember.organization_id == org.id, OrganizationMember.user_id == user.id
         )
     )
     if existing is None:
+        ent = await _require_team_plan(session, org)
+        if await _seats_used(session, org.id, include_pending=False) >= ent.limit(subscriptions.LIMIT_SEATS, 1):
+            raise subscriptions.LimitReached("В команде не осталось свободных мест")
         existing = OrganizationMember(
             organization_id=org.id,
             user_id=user.id,
@@ -322,7 +397,8 @@ async def accept_invite(session: AsyncSession, user: User, token: str) -> Organi
             actor_id=user.id,
             after={"role": invite.role},
         )
-    return _out(org, existing.role)
+    invite.accepted_at = _now()
+    return await _out(session, org, existing.role)
 
 
 async def memberships_for_export(session: AsyncSession, user_id: uuid.UUID) -> list[dict[str, Any]]:

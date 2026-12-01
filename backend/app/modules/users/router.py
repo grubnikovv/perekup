@@ -7,6 +7,7 @@ from app.core.security import verify_password
 from app.modules.audit_logs import public as audit
 from app.modules.auth.public import CurrentUser, revoke_all_sessions
 from app.modules.organizations import public as organizations
+from app.modules.subscriptions import public as subscriptions
 from app.modules.users import service
 from app.modules.users.schemas import (
     ConsentIn,
@@ -64,6 +65,7 @@ async def delete_me(data: DeleteAccountIn, user: CurrentUser, session: DbSession
         raise service.WrongPassword("Неверный пароль")
     await organizations.handle_user_deletion(session, user.id)
     await revoke_all_sessions(session, user.id, "account_deleted")
+    await subscriptions.cancel_all(session, user.id)
     await audit.record(session, action="user.deleted", entity_type="user", entity_id=user.id, actor_id=user.id)
     service.anonymize(user)
     for name, path in (("access_token", "/"), ("refresh_token", "/api/v1/auth"), ("csrf_token", "/")):

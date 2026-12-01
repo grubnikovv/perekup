@@ -9,12 +9,13 @@ import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { hasFeature, useEntitlements } from "@/hooks/use-entitlements";
 import { useMe, useSetMe } from "@/hooks/use-me";
 import { apiPatch, apiPost, type User } from "@/lib/api/client";
 import { NAV, type NavItem } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
+function NavLink({ item, onNavigate, locked }: { item: NavItem; onNavigate?: () => void; locked?: boolean }) {
   const pathname = usePathname();
   const active = pathname === item.href || pathname.startsWith(item.href + "/");
   const Icon = item.icon;
@@ -32,11 +33,13 @@ function NavLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void 
     >
       <Icon className={cn("size-[18px] shrink-0", active && "text-primary")} aria-hidden />
       <span className="flex-1">{item.label}</span>
-      {item.stage && (
+      {item.stage ? (
         <Badge variant="secondary" className="px-1.5 text-[10px]">
           этап {item.stage}
         </Badge>
-      )}
+      ) : locked && item.requires ? (
+        <Badge className="px-1.5 text-[10px]">{item.requires.plan}</Badge>
+      ) : null}
     </Link>
   );
 }
@@ -45,6 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { data: me, error, isPending } = useMe();
+  const { data: ent } = useEntitlements();
   const setMe = useSetMe();
   const { setTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -88,7 +92,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const nav = (onNavigate?: () => void) => (
     <nav className="flex flex-col gap-0.5" aria-label="Разделы">
       {NAV.map((item) => (
-        <NavLink key={item.href} item={item} onNavigate={onNavigate} />
+        <NavLink
+          key={item.href}
+          item={item}
+          onNavigate={onNavigate}
+          locked={!!ent && !!item.requires && !hasFeature(ent, item.requires.feature)}
+        />
       ))}
     </nav>
   );

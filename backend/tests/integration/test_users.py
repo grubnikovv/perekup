@@ -1,4 +1,4 @@
-from tests.conftest import PASSWORD, Client, signup
+from tests.conftest import PASSWORD, Client, signup, signup_business
 
 API = "/api/v1"
 
@@ -51,7 +51,7 @@ async def test_consents_journal(client: Client) -> None:
 
 
 async def test_export_personal_data(client: Client) -> None:
-    await signup(client, "e@example.com")
+    await signup_business(client, "e@example.com")
     await client.post(f"{API}/organizations", json={"name": "Моя команда"})
     data = (await client.post(f"{API}/users/me/export")).json()
     assert data["user"]["email"] == "e@example.com"
@@ -70,7 +70,7 @@ async def test_delete_account_anonymizes(client: Client, other_client: Client) -
 
 
 async def test_delete_blocked_while_owning_team(client: Client, other_client: Client) -> None:
-    await signup(client, "owner@example.com")
+    await signup_business(client, "owner@example.com")
     org = (await client.post(f"{API}/organizations", json={"name": "Team"})).json()
     await client.post(f"{API}/organizations/{org['id']}/invites", json={"email": "m@example.com"})
     from tests.conftest import last_token

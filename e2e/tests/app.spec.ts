@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { linkFromEmail, login, registerAndVerify, uniqueEmail } from "./helpers";
+import { linkFromEmail, login, registerAndVerify, setPlan, uniqueEmail } from "./helpers";
 
 test("переключение темы сохраняется в профиле", async ({ page }) => {
   const email = uniqueEmail("theme");
@@ -31,7 +31,11 @@ test("команда: создание и приглашение коллеги"
   const colleague = uniqueEmail("colleague");
   await registerAndVerify(page, owner);
   await login(page, owner);
+  // On the free plan teams are locked.
   await page.goto("/team");
+  await expect(page.getByText("Команды — на тарифе «Бизнес»")).toBeVisible();
+  setPlan(owner, "BUSINESS");
+  await page.reload();
   await page.getByLabel("Название новой команды").fill("Автоподбор Север");
   await page.getByRole("button", { name: "Создать команду" }).click();
   await expect(page.getByRole("heading", { name: "Автоподбор Север" })).toBeVisible();
@@ -53,6 +57,7 @@ test("команда: создание и приглашение коллеги"
 
   await page.reload();
   await expect(page.getByText("Коллега")).toBeVisible();
+  await expect(page.getByText("2 из 5 мест")).toBeVisible();
 });
 
 test("нет горизонтальной прокрутки на страницах", async ({ page }) => {
@@ -70,4 +75,15 @@ test("нет горизонтальной прокрутки на страниц
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("тарифы: бесплатный по умолчанию, сравнение тарифов", async ({ page }) => {
+  const email = uniqueEmail("plans");
+  await registerAndVerify(page, email);
+  await login(page, email);
+  await page.goto("/plans");
+  for (const name of ["Бесплатный", "Старт", "Про", "Бизнес"]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("ваш тариф")).toBeVisible();
 });

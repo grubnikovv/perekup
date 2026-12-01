@@ -32,6 +32,8 @@ export type Organization = components["schemas"]["OrganizationOut"];
 export type Member = components["schemas"]["MemberOut"];
 export type Invite = components["schemas"]["InviteOut"];
 export type Session = components["schemas"]["SessionOut"];
+export type Plan = components["schemas"]["PlanOut"];
+export type Entitlements = components["schemas"]["EntitlementsOut"];
 
 const API_BASE = "/api/v1";
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);

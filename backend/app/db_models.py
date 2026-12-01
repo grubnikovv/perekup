@@ -3,6 +3,7 @@
 from app.modules.audit_logs import models as audit_logs_models  # noqa: F401
 from app.modules.auth import models as auth_models  # noqa: F401
 from app.modules.organizations import models as organizations_models  # noqa: F401
+from app.modules.subscriptions import models as subscriptions_models  # noqa: F401
 from app.modules.users import models as users_models  # noqa: F401
 from app.shared.models import Base
 
