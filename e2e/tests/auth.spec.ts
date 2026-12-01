@@ -6,7 +6,7 @@ test("регистрация → подтверждение email → вход �
   await registerAndVerify(page, email);
   await login(page, email);
   await expect(page.getByRole("heading", { name: /Здравствуйте, Тест Тестов/ })).toBeVisible();
-  await expect(page.getByText("Пока нет данных")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Сводка" })).toBeVisible();
 
   // Logout lives in the sidebar on desktop and in the slide-over menu on mobile.
   const menu = page.getByTestId("mobile-menu");

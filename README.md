@@ -2,7 +2,7 @@
 
 Аналитическая платформа поиска автомобилей для выгодной перепродажи.
 
-**Статус:** Этап 1 «Фундамент» принят. Идёт Этап 2. Подробности — в [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+**Статус:** Этап 2 «Справочник, данные и поиск» готов, ждёт приёмки. Подробности — в [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Посмотреть дизайн без установки
 
@@ -51,6 +51,8 @@ docs/       Архитектура, схема БД, API, план, интегр
 ```bash
 docker compose exec api python -m app.cli.make_admin you@example.com      # сделать себя администратором
 docker compose exec api python -m app.cli.set_plan 4829137 PRO --days 30  # выдать тариф по ID на 30 дней
+docker compose exec api python -m app.cli.sync_source demo                # обновить демо-объявления сейчас
+docker compose exec api python -m app.cli.seed_reference                  # перезагрузить справочники (после правки backend/seeds)
 ```
 После этого в меню появится раздел «Админка» — там тарифы выдаются мышкой.
 

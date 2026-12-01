@@ -20,8 +20,8 @@ test("разделы будущих этапов честно помечены",
   const email = uniqueEmail("stages");
   await registerAndVerify(page, email);
   await login(page, email);
-  await page.goto("/search");
-  await expect(page.getByText("Раздел появится на этапе 2")).toBeVisible();
+  await page.goto("/auctions");
+  await expect(page.getByText("Раздел появится на этапе 7")).toBeVisible();
   await page.goto("/cost-profiles");
   await expect(page.getByText("Раздел появится на этапе 3")).toBeVisible();
 });
@@ -114,4 +114,36 @@ test("владелец выдаёт тариф по ID на срок", async ({ 
   await rp.goto("/settings");
   await expect(rp.getByText("Про", { exact: true })).toBeVisible();
   await ctx.close();
+});
+
+test("поиск: бесплатный тариф видит превью, платный — цены; свои машины видны полностью", async ({ page }) => {
+  const email = uniqueEmail("search");
+  await registerAndVerify(page, email);
+  await login(page, email);
+  await page.goto("/search");
+  await expect(page.getByText("Демонстрационные данные").first()).toBeVisible();
+  await expect(page.getByText(/^Найдено: \d/)).toBeVisible();
+  await expect(page.getByText("Цена скрыта").first()).toBeVisible();
+
+  // Own car on the free plan: full analysis.
+  await page.goto("/my-cars");
+  await expect(page.getByText("Осталось в этом месяце: 5 из 5")).toBeVisible();
+  await page.getByRole("button", { name: "Добавить машину" }).click();
+  await page.getByLabel("Марка").selectOption({ label: "Toyota" });
+  await page.getByLabel("Модель").selectOption({ label: "Camry" });
+  await page.getByLabel("Год").fill("2019");
+  await page.getByLabel("Пробег, км").fill("85000");
+  await page.getByLabel("Цена, ₽").fill("2450000");
+  await page.getByLabel("Город").fill("Казань");
+  await page.getByRole("button", { name: "Разобрать машину" }).click();
+  await expect(page.getByText("2 450 000 ₽")).toBeVisible();
+  await expect(page.getByText("Осталось в этом месяце: 4 из 5")).toBeVisible();
+
+  setPlan(email, "START");
+  await page.goto("/search");
+  await expect(page.getByText("Цена скрыта")).toHaveCount(0);
+  await expect(page.locator("article").first().getByText(/₽/)).toBeVisible();
+  await page.locator("article").first().getByRole("heading").click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Характеристики")).toBeVisible();
 });

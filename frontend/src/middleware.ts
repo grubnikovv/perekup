@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PROTECTED = [
   "/dashboard", "/search", "/auctions", "/saved-searches", "/favorites",
-  "/notifications", "/deals", "/cost-profiles", "/team", "/settings", "/plans", "/admin",
+  "/notifications", "/deals", "/cost-profiles", "/team", "/settings", "/plans", "/admin", "/my-cars", "/listing",
 ];
 
 /**

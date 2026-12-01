@@ -508,6 +508,300 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/makes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Makes */
+        get: operations["list_makes_api_v1_catalog_makes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/makes/{make_id}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Models */
+        get: operations["list_models_api_v1_catalog_makes__make_id__models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/models/{model_id}/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Generations */
+        get: operations["list_generations_api_v1_catalog_models__model_id__generations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggest
+         * @description Autocomplete for "марка модель" in Russian or Latin.
+         */
+        get: operations["suggest_api_v1_catalog_suggest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Regions */
+        get: operations["list_regions_api_v1_catalog_regions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cities */
+        get: operations["list_cities_api_v1_catalog_cities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/normalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Normalize */
+        post: operations["normalize_api_v1_catalog_normalize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search */
+        post: operations["search_api_v1_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quota */
+        get: operations["quota_api_v1_listings_quota_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/import/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Import Template */
+        get: operations["import_template_api_v1_listings_import_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Imports */
+        get: operations["list_imports_api_v1_listings_import_get"];
+        put?: never;
+        /** Import File */
+        post: operations["import_file_api_v1_listings_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/import/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import */
+        get: operations["get_import_api_v1_listings_import__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Listing */
+        post: operations["add_listing_api_v1_listings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listings/{listing_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Listing */
+        get: operations["get_listing_api_v1_listings__listing_id__get"];
+        put?: never;
+        post?: never;
+        /** Archive Listing */
+        delete: operations["archive_listing_api_v1_listings__listing_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Sources */
+        get: operations["admin_sources_api_v1_admin_sources_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sources/{key}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Sync */
+        post: operations["admin_sync_api_v1_admin_sources__key__sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -516,6 +810,31 @@ export interface components {
         AcceptInviteIn: {
             /** Token */
             token: string;
+        };
+        /** AdminSourceOut */
+        AdminSourceOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source Type */
+            source_type: string;
+            /** Status */
+            status: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Is Platform */
+            is_platform: boolean;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+            /** Last Error */
+            last_error: string | null;
+            /** Sync Interval Sec */
+            sync_interval_sec: number | null;
+            /** Jobs */
+            jobs: components["schemas"]["SyncJobOut"][];
         };
         /** AdminUserOut */
         AdminUserOut: {
@@ -535,6 +854,32 @@ export interface components {
             plan_status: string;
             /** Plan Until */
             plan_until: string | null;
+        };
+        /** Body_import_file_api_v1_listings_import_post */
+        Body_import_file_api_v1_listings_import_post: {
+            /** File */
+            file: string;
+        };
+        /** CityOut */
+        CityOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Region Id
+             * Format: uuid
+             */
+            region_id: string;
+            /** Name */
+            name: string;
+            /** Population */
+            population: number;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
         };
         /** ConsentIn */
         ConsentIn: {
@@ -583,6 +928,42 @@ export interface components {
             /** Billing Available */
             billing_available: boolean;
         };
+        /** GenerationOut */
+        GenerationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Model Id
+             * Format: uuid
+             */
+            model_id: string;
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /** Year From */
+            year_from: number;
+            /** Year To */
+            year_to: number | null;
+        };
+        /** GeoFilter */
+        GeoFilter: {
+            /**
+             * Mode
+             * @default russia
+             * @enum {string}
+             */
+            mode: "russia" | "regions" | "radius";
+            /** Region Ids */
+            region_ids?: string[];
+            /** City Id */
+            city_id?: string | null;
+            /** Radius Km */
+            radius_km?: number | null;
+        };
         /** GrantPlanIn */
         GrantPlanIn: {
             /**
@@ -605,6 +986,39 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportJobOut */
+        ImportJobOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Status */
+            status: string;
+            /** Total Rows */
+            total_rows: number;
+            /** Created Count */
+            created_count: number;
+            /** Updated Count */
+            updated_count: number;
+            /** Failed Count */
+            failed_count: number;
+            /** Skipped Quota */
+            skipped_quota: number;
+            /** Errors */
+            errors: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
         };
         /** InviteIn */
         InviteIn: {
@@ -642,6 +1056,166 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * ListingCard
+         * @description List item. Fields are null when hidden by the plan (`locked`), never just hidden in the UI.
+         */
+        ListingCard: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Make */
+            make: string | null;
+            /** Model */
+            model: string | null;
+            /** Generation */
+            generation: string | null;
+            /** Year */
+            year: number | null;
+            /** Mileage */
+            mileage: number | null;
+            /** Mileage Rounded */
+            mileage_rounded: boolean;
+            /** Price */
+            price: string | null;
+            /** Region */
+            region: string | null;
+            /** City */
+            city: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Body Type */
+            body_type: string | null;
+            /** Engine Type */
+            engine_type: string | null;
+            /** Transmission */
+            transmission: string | null;
+            /** Seller Type */
+            seller_type: string | null;
+            /** Condition Status */
+            condition_status: string;
+            /** Photo Count */
+            photo_count: number;
+            /** Main Photo */
+            main_photo: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Source */
+            source: string;
+            /** Duplicate Status */
+            duplicate_status: string;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Locked */
+            locked: boolean;
+            /** Locked Fields */
+            locked_fields: string[];
+        };
+        /** ListingDetail */
+        ListingDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Make */
+            make: string | null;
+            /** Model */
+            model: string | null;
+            /** Generation */
+            generation: string | null;
+            /** Year */
+            year: number | null;
+            /** Mileage */
+            mileage: number | null;
+            /** Mileage Rounded */
+            mileage_rounded: boolean;
+            /** Price */
+            price: string | null;
+            /** Region */
+            region: string | null;
+            /** City */
+            city: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Body Type */
+            body_type: string | null;
+            /** Engine Type */
+            engine_type: string | null;
+            /** Transmission */
+            transmission: string | null;
+            /** Seller Type */
+            seller_type: string | null;
+            /** Condition Status */
+            condition_status: string;
+            /** Photo Count */
+            photo_count: number;
+            /** Main Photo */
+            main_photo: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Source */
+            source: string;
+            /** Duplicate Status */
+            duplicate_status: string;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Locked */
+            locked: boolean;
+            /** Locked Fields */
+            locked_fields: string[];
+            /** Description */
+            description: string | null;
+            /** Source Url */
+            source_url: string | null;
+            /** Photos */
+            photos: string[];
+            /** Engine Volume */
+            engine_volume: string | null;
+            /** Power Hp */
+            power_hp: number | null;
+            /** Drivetrain */
+            drivetrain: string | null;
+            /** Steering Wheel */
+            steering_wheel: string | null;
+            /** Color */
+            color: string | null;
+            /** Owners Count */
+            owners_count: number | null;
+            /** Vin Masked */
+            vin_masked: string | null;
+            /** Vat Included */
+            vat_included: boolean | null;
+            /** Price History */
+            price_history: components["schemas"]["PricePoint"][];
+            /** Duplicates */
+            duplicates: string[];
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Status */
+            status: string;
+            /** Normalization */
+            normalization: string;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -651,6 +1225,59 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** MakeOut */
+        MakeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Name Ru */
+            name_ru: string | null;
+        };
+        /** ManualListingIn */
+        ManualListingIn: {
+            /** Title */
+            title?: string | null;
+            /** Make */
+            make?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Generation */
+            generation?: string | null;
+            /** Year */
+            year: number;
+            /** Mileage */
+            mileage: number;
+            /** Price */
+            price: number | string;
+            /** City */
+            city?: string | null;
+            /** Vin */
+            vin?: string | null;
+            /** Transmission */
+            transmission?: string | null;
+            /** Engine Type */
+            engine_type?: string | null;
+            /** Drivetrain */
+            drivetrain?: string | null;
+            /** Body Type */
+            body_type?: string | null;
+            /** Steering Wheel */
+            steering_wheel?: ("left" | "right") | null;
+            /** Color */
+            color?: string | null;
+            /** Owners Count */
+            owners_count?: number | null;
+            /** Condition Status */
+            condition_status?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Source Url */
+            source_url?: string | null;
         };
         /** MemberOut */
         MemberOut: {
@@ -680,6 +1307,47 @@ export interface components {
         MessageOut: {
             /** Detail */
             detail: string;
+        };
+        /** ModelOut */
+        ModelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Make Id
+             * Format: uuid
+             */
+            make_id: string;
+            /** Name */
+            name: string;
+            /** Name Ru */
+            name_ru: string | null;
+            /** Body Type */
+            body_type: string | null;
+        };
+        /** NormalizeIn */
+        NormalizeIn: {
+            /**
+             * Text
+             * @example Тойота Камри 70 2019
+             */
+            text: string;
+            /** Year */
+            year?: number | null;
+        };
+        /** NormalizeOut */
+        NormalizeOut: {
+            make: components["schemas"]["MakeOut"] | null;
+            model: components["schemas"]["ModelOut"] | null;
+            generation: components["schemas"]["GenerationOut"] | null;
+            /** Year */
+            year: number | null;
+            /** Confidence */
+            confidence: string;
+            /** Notes */
+            notes: string[];
         };
         /** OrganizationIn */
         OrganizationIn: {
@@ -749,6 +1417,18 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** PricePoint */
+        PricePoint: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Price */
+            price: string;
+            /** Change */
+            change: string;
+        };
         /** QuietHours */
         QuietHours: {
             /**
@@ -766,6 +1446,20 @@ export interface components {
              * @default 08:00
              */
             end: string;
+        };
+        /** RegionOut */
+        RegionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Federal District */
+            federal_district: string;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -795,6 +1489,95 @@ export interface components {
              * @default false
              */
             accept_marketing: boolean;
+        };
+        /**
+         * SearchFilters
+         * @description All filters from ТЗ 3.2 that the data supports at stage 2 (financial filters arrive at stage 3–4).
+         */
+        SearchFilters: {
+            /**
+             * Scope
+             * @default market
+             * @enum {string}
+             */
+            scope: "market" | "mine";
+            /** Make Ids */
+            make_ids?: string[];
+            /** Model Ids */
+            model_ids?: string[];
+            /** Generation Ids */
+            generation_ids?: string[];
+            /** Year From */
+            year_from?: number | null;
+            /** Year To */
+            year_to?: number | null;
+            /** Mileage From */
+            mileage_from?: number | null;
+            /** Mileage To */
+            mileage_to?: number | null;
+            /** Price From */
+            price_from?: number | string | null;
+            /** Price To */
+            price_to?: number | string | null;
+            /** Body Types */
+            body_types?: string[];
+            /** Engine Types */
+            engine_types?: string[];
+            /** Transmissions */
+            transmissions?: string[];
+            /** Drivetrains */
+            drivetrains?: string[];
+            /** Steering Wheel */
+            steering_wheel?: ("left" | "right") | null;
+            /** Seller Types */
+            seller_types?: string[];
+            /** Conditions */
+            conditions?: string[];
+            /** Owners Max */
+            owners_max?: number | null;
+            /**
+             * With Photos
+             * @default false
+             */
+            with_photos: boolean;
+            /** Fresh Hours */
+            fresh_hours?: (1 | 24 | 72 | 168) | null;
+            geo?: components["schemas"]["GeoFilter"];
+            /**
+             * Include Demo
+             * @default true
+             */
+            include_demo: boolean;
+        };
+        /** SearchIn */
+        SearchIn: {
+            filters?: components["schemas"]["SearchFilters"];
+            /**
+             * Sort
+             * @default published_desc
+             * @enum {string}
+             */
+            sort: "published_desc" | "price_asc" | "price_desc" | "year_desc" | "mileage_asc";
+            /**
+             * Limit
+             * @default 24
+             */
+            limit: number;
+            /** Cursor */
+            cursor?: string | null;
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Items */
+            items: components["schemas"]["ListingCard"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Total */
+            total: number;
+            /** Locked Filters */
+            locked_filters: string[];
+            /** Demo Mode */
+            demo_mode: boolean;
         };
         /** SessionOut */
         SessionOut: {
@@ -827,6 +1610,68 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
             quiet_hours?: components["schemas"]["QuietHours"] | null;
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source Type */
+            source_type: string;
+            /** Status */
+            status: string;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Is Platform */
+            is_platform: boolean;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            /** Last Success At */
+            last_success_at: string | null;
+        };
+        /** SuggestItem */
+        SuggestItem: {
+            /** Label */
+            label: string;
+            /**
+             * Make Id
+             * Format: uuid
+             */
+            make_id: string;
+            /** Model Id */
+            model_id: string | null;
+        };
+        /** SyncJobOut */
+        SyncJobOut: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Triggered By */
+            triggered_by: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Received Count */
+            received_count: number;
+            /** Created Count */
+            created_count: number;
+            /** Updated Count */
+            updated_count: number;
+            /** Unchanged Count */
+            unchanged_count: number;
+            /** Dropped Count */
+            dropped_count: number;
+            /** Error Count */
+            error_count: number;
+            /** Errors */
+            errors: {
+                [key: string]: unknown;
+            }[];
         };
         /** TokenIn */
         TokenIn: {
@@ -1962,6 +2807,530 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_makes_api_v1_catalog_makes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MakeOut"][];
+                };
+            };
+        };
+    };
+    list_models_api_v1_catalog_makes__make_id__models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                make_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_generations_api_v1_catalog_models__model_id__generations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenerationOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_api_v1_catalog_suggest_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_regions_api_v1_catalog_regions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegionOut"][];
+                };
+            };
+        };
+    };
+    list_cities_api_v1_catalog_cities_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                region_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CityOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    normalize_api_v1_catalog_normalize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NormalizeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NormalizeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quota_api_v1_listings_quota_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number | null;
+                    };
+                };
+            };
+        };
+    };
+    import_template_api_v1_listings_import_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_imports_api_v1_listings_import_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"][];
+                };
+            };
+        };
+    };
+    import_file_api_v1_listings_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_file_api_v1_listings_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_api_v1_listings_import__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_listing_api_v1_listings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualListingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_listing_api_v1_listings__listing_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_listing_api_v1_listings__listing_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"][];
+                };
+            };
+        };
+    };
+    admin_sources_api_v1_admin_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSourceOut"][];
+                };
+            };
+        };
+    };
+    admin_sync_api_v1_admin_sources__key__sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
                 };
             };
             /** @description Validation Error */

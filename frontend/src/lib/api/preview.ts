@@ -132,6 +132,54 @@ export async function previewApi(method: string, path: string, body?: unknown): 
     if (rest === "" && method === "PATCH") return (orgs = orgs.map((o) => (o.id === id ? { ...o, name: String(b.name) } : o))).find((o) => o.id === id);
     if (rest === "" ) return orgs.find((o) => o.id === id);
   }
+  // ---- stage 2: catalog, search, listings, import, sources
+  const market = await import("./preview-market");
+  const locked = planCode === "FREE";
+  if (path === "/catalog/makes") return market.MAKES;
+  const mk = path.match(/^\/catalog\/makes\/([^/]+)\/models$/);
+  if (mk) return market.MODELS_BY_MAKE[mk[1]] ?? [];
+  if (path === "/catalog/regions") return market.REGION_LIST;
+  if (path.startsWith("/catalog/cities")) {
+    const q = decodeURIComponent(path.split("q=")[1]?.split("&")[0] ?? "").toLowerCase();
+    return market.CITY_LIST.filter((c) => c.name.toLowerCase().startsWith(q));
+  }
+  if (path === "/search") return market.previewSearch(b as never, locked);
+  if (path === "/listings/quota") {
+    const limit = (PLANS.find((p) => p.code === planCode)!.limits.own_cars_per_month as number | null) ?? null;
+    return { own_cars_left: limit === null ? null : Math.max(0, limit - market.ownCount()), own_cars_limit: limit };
+  }
+  if (path === "/listings" && method === "POST") {
+    const limit = PLANS.find((p) => p.code === planCode)!.limits.own_cars_per_month as number | null;
+    if (limit !== null && market.ownCount() >= limit) {
+      throw new (await import("./client")).ApiError({ type: "", title: "Лимит", status: 402, code: "limit_reached", detail: `На тарифе можно разобрать ${limit} своих машин в месяц`, errors: [] });
+    }
+    return market.addOwnCar(b);
+  }
+  if (path === "/listings/import" && method === "POST") {
+    return {
+      id: crypto.randomUUID(), filename: String(b.filename ?? "file"), status: "done", total_rows: 0, created_count: 0,
+      updated_count: 0, failed_count: 0, skipped_quota: 0, created_at: now, finished_at: now,
+      errors: [{ row: 0, message: "В предпросмотре файлы не обрабатываются — сервер не подключён" }],
+    };
+  }
+  const lst = path.match(/^\/listings\/([^/]+)$/);
+  if (lst && method === "GET") {
+    const found = market.previewListing(lst[1], locked);
+    if (!found) throw new (await import("./client")).ApiError({ type: "", title: "Не найдено", status: 404, code: "not_found", detail: "Объявление не найдено", errors: [] });
+    return found;
+  }
+  if (path === "/admin/sources") {
+    const job = { id: "j1", status: "succeeded", triggered_by: "schedule", started_at: now, finished_at: now, duration_ms: 5900,
+      received_count: 400, created_count: 0, updated_count: 3, unchanged_count: 397, dropped_count: 0, error_count: 0, errors: [] };
+    const base = { is_platform: true, last_error: null, sync_interval_sec: null, jobs: [], last_sync_at: null, last_success_at: null };
+    return [
+      { ...base, key: "demo", name: "Демо-данные (ненастоящие объявления)", source_type: "demo", status: "active", is_demo: true, sync_interval_sec: 86400, last_sync_at: now, last_success_at: now, jobs: [job] },
+      { ...base, key: "torgi_gov", name: "ГИС Торги (torgi.gov.ru)", source_type: "gov_registry", status: "not_configured", is_demo: false, sync_interval_sec: 10800 },
+      { ...base, key: "import", name: "Импорт CSV / Excel", source_type: "import", status: "active", is_demo: false, is_platform: false },
+      { ...base, key: "manual", name: "Добавлено вручную", source_type: "manual", status: "active", is_demo: false, is_platform: false },
+    ];
+  }
+  if (path.startsWith("/admin/sources/")) return { status: "succeeded" };
   if (path === "/users/me/export") return { note: "Предпросмотр дизайна: настоящих данных нет", user };
   return undefined; // other mutations: accepted silently in preview
 }

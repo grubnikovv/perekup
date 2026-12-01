@@ -34,6 +34,16 @@ export type Invite = components["schemas"]["InviteOut"];
 export type Session = components["schemas"]["SessionOut"];
 export type Plan = components["schemas"]["PlanOut"];
 export type Entitlements = components["schemas"]["EntitlementsOut"];
+export type ListingCardT = components["schemas"]["ListingCard"];
+export type ListingDetailT = components["schemas"]["ListingDetail"];
+export type SearchIn = components["schemas"]["SearchIn"];
+export type SearchFiltersT = components["schemas"]["SearchFilters"];
+export type SearchOut = components["schemas"]["SearchOut"];
+export type ImportJob = components["schemas"]["ImportJobOut"];
+export type MakeT = components["schemas"]["MakeOut"];
+export type ModelT = components["schemas"]["ModelOut"];
+export type RegionT = components["schemas"]["RegionOut"];
+export type CityT = components["schemas"]["CityOut"];
 
 const API_BASE = "/api/v1";
 const SAFE = new Set(["GET", "HEAD", "OPTIONS"]);

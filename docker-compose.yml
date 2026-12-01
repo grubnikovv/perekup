@@ -72,7 +72,7 @@ services:
   api:
     build: { context: ., dockerfile: infra/docker/Dockerfile.backend }
     environment: *backend-env
-    command: sh -c "alembic upgrade head && python -m app.cli.seed_reference && python -m app.cli.init_storage && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"
+    command: sh -c "alembic upgrade head && python -m app.cli.seed_reference && python -m app.cli.init_storage && python -m app.cli.sync_source demo --if-empty && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }

@@ -2,6 +2,7 @@ import {
   Bell,
   Bookmark,
   Calculator,
+  Car,
   Gavel,
   Gem,
   Handshake,
@@ -31,12 +32,10 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Главная", icon: LayoutDashboard, mobile: "Главная" },
+  { href: "/search", label: "Поиск авто", icon: Search, mobile: "Поиск" },
+  { href: "/my-cars", label: "Мои машины", icon: Car, mobile: "Мои авто" },
   {
-    href: "/search", label: "Поиск авто", icon: Search, stage: 2, mobile: "Поиск",
-    description: "Поиск по всем подключённым источникам с фильтрами, радиусом от города и сортировкой по выгоде.",
-  },
-  {
-    href: "/auctions", label: "Торги", icon: Gavel, stage: 7, mobile: "Торги",
+    href: "/auctions", label: "Торги", icon: Gavel, stage: 7,
     description: "Лоты торгов (в т.ч. ГИС Торги), график снижения цены и калькулятор максимальной ставки.",
   },
   {

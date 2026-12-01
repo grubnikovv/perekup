@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { BellRing, Check, ChevronRight, Handshake, Sparkles, TrendingDown, UserCog, Users } from "lucide-react";
+import { BellRing, Car, Check, ChevronRight, Handshake, Search, Sparkles, TrendingDown, UserCog, Users } from "lucide-react";
 import { Disclaimer } from "@/components/disclaimer";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Tile } from "@/components/ui/card";
-import { DEMO_TEASERS, DealTeaserCard } from "@/components/deal-teaser-card";
+import { useQuery } from "@tanstack/react-query";
+import { DemoBanner } from "@/components/disclaimer";
+import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
 import { hasFeature, useEntitlements } from "@/hooks/use-entitlements";
 import { useMe } from "@/hooks/use-me";
-import { IS_PREVIEW } from "@/lib/api/client";
+import { apiPost, type SearchOut } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 const ROADMAP = [
   { stage: 1, title: "Аккаунт, вход, команда, темы", done: true },
-  { stage: 2, title: "Справочник авто, импорт, поиск, ГИС Торги, демо-режим" },
+  { stage: 2, title: "Справочник авто, импорт, поиск, ГИС Торги, демо-режим", done: true },
   { stage: 3, title: "Оценка рынка, расходы, 3 сценария, макс. цена покупки" },
   { stage: 4, title: "Индекс привлекательности и стоп-факторы" },
   { stage: 5, title: "ИИ-анализ фотографий" },
@@ -24,14 +26,9 @@ const ROADMAP = [
   { stage: 9, title: "Тарифы, оплата и админка" },
 ];
 
-const KPIS = [
-  { label: "Новых предложений", icon: Sparkles },
-  { label: "Индекс выше 80", icon: BellRing },
-  { label: "Снижений цены", icon: TrendingDown },
-  { label: "Открытых сделок", icon: Handshake },
-];
-
 const ACTIONS = [
+  { href: "/search", title: "Поиск авто", text: "Фильтры, радиус от города", icon: Search },
+  { href: "/my-cars", title: "Мои машины", text: "Добавить или загрузить из Excel", icon: Car },
   { href: "/settings", title: "Профиль и тема", text: "Имя, оформление, тихие часы", icon: UserCog },
   { href: "/team", title: "Команда", text: "Пригласите коллег по email", icon: Users },
 ];
@@ -40,39 +37,38 @@ export default function DashboardPage() {
   const { data: me } = useMe();
   const { data: ent } = useEntitlements();
   const locked = !!ent && !hasFeature(ent, "platform_deals");
+  const count = (filters: Record<string, unknown>) => () =>
+    apiPost<SearchOut>("/search", { filters, sort: "published_desc", limit: 3 });
+  const { data: fresh } = useQuery({ queryKey: ["dash", "fresh"], queryFn: count({}) });
+  const market = fresh;
+  const { data: day } = useQuery({ queryKey: ["dash", "day"], queryFn: count({ fresh_hours: 24 }) });
+  const { data: mine } = useQuery({ queryKey: ["dash", "mine"], queryFn: count({ scope: "mine" }) });
   const done = ROADMAP.filter((s) => s.done).length;
   return (
     <>
       <PageHeader
         title={`Здравствуйте${me?.full_name ? `, ${me.full_name}` : ""}!`}
-        description="Здесь появятся новые выгодные предложения, снижения цен и сводка по вашим сделкам."
+        description="Свежие объявления, ваши машины и сводка. Оценка рынка и прибыль — на следующем этапе."
       />
 
-      {IS_PREVIEW && locked && (
+      {!!fresh?.items.length && (
         <section className="mb-6" aria-labelledby="finds">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h2 id="finds" className="text-xl font-semibold tracking-tight">Выгодные находки</h2>
+              <h2 id="finds" className="text-xl font-semibold tracking-tight">Свежие находки</h2>
               <p className="text-sm text-muted-foreground">
-                Так будут выглядеть найденные машины на бесплатном тарифе. Сейчас — демо-образцы.
+                {locked
+                  ? "Превью: цена, фото и ссылка на продавца открываются на платных тарифах."
+                  : "Последние объявления из подключённых источников."}
               </p>
             </div>
             <Button variant="outline" size="sm" asChild>
-              <Link href="/plans">Смотреть тарифы</Link>
+              <Link href={locked ? "/plans" : "/search"}>{locked ? "Смотреть тарифы" : "Все объявления"}</Link>
             </Button>
           </div>
+          {fresh.items.some((i) => i.is_demo) && <div className="mb-3"><DemoBanner /></div>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {DEMO_TEASERS.map((d) => (
-              <DealTeaserCard
-                key={d.id}
-                deal={d}
-                cta={
-                  <Button className="w-full" asChild>
-                    <Link href="/plans">Открыть на тарифе «Старт»</Link>
-                  </Button>
-                }
-              />
-            ))}
+            {fresh.items.map((c) => <ListingCard key={c.id} card={c} />)}
           </div>
         </section>
       )}
@@ -80,18 +76,22 @@ export default function DashboardPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Пока нет данных</CardTitle>
-            <CardDescription>
-              Источники объявлений подключаются на этапе 2. До этого показатели пустые — мы не подставляем
-              выдуманные цифры.
-            </CardDescription>
+            <CardTitle>Сводка</CardTitle>
+            <CardDescription>Индекс привлекательности и снижения цен появятся на следующих этапах.</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {KPIS.map(({ label, icon: Icon }) => (
+            {[
+              { label: "Объявлений в базе", icon: Sparkles, value: market?.total },
+              { label: "Новых за сутки", icon: BellRing, value: day?.total },
+              { label: "Моих машин", icon: Handshake, value: mine?.total },
+              { label: "Снижений цены", icon: TrendingDown, value: undefined },
+            ].map(({ label, icon: Icon, value }) => (
               <Tile key={label} className="flex flex-col gap-3">
                 <Icon className="size-5 text-primary" aria-hidden />
                 <div>
-                  <div className="text-3xl font-bold tabular-nums text-muted-foreground/60">—</div>
+                  <div className={cn("text-3xl font-bold tabular-nums", value === undefined && "text-muted-foreground/60")}>
+                    {value === undefined ? "—" : value.toLocaleString("ru-RU")}
+                  </div>
                   <div className="text-xs text-muted-foreground">{label}</div>
                 </div>
               </Tile>
