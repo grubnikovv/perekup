@@ -24,8 +24,17 @@ celery_app.conf.update(
     task_serializer="json",
     accept_content=["json"],
     timezone="UTC",
-    beat_schedule={},
-    imports=["app.modules.notifications.tasks", "app.modules.health.tasks"],
+    beat_schedule={
+        # Refresh the demo sandbox daily; real sources get their own schedules when they are enabled.
+        "demo-sync": {"task": "sources.sync", "schedule": 24 * 3600, "args": ("demo",)},
+        "torgi-sync": {"task": "sources.sync", "schedule": 3 * 3600, "args": ("torgi_gov",)},
+    },
+    imports=[
+        "app.modules.notifications.tasks",
+        "app.modules.health.tasks",
+        "app.modules.listings.tasks",
+        "app.modules.sources.tasks",
+    ],
 )
 
 logger = logging.getLogger(__name__)

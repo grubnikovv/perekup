@@ -32,6 +32,7 @@ dev = [
     "mypy>=1.13",
     "boto3-stubs[s3]>=1.35",
     "celery-types>=0.22",
+    "types-openpyxl>=3.1.5.20261122",
 ]
 
 [tool.uv]

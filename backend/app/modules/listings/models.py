@@ -206,3 +206,21 @@ class DuplicateCandidate(UUIDPk, CreatedAt, Base):
     similarity: Mapped[Decimal] = mapped_column(Numeric(5, 4))
     signals: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     resolution: Mapped[str] = mapped_column(String(16), default="pending")
+
+
+class ImportJob(UUIDPk, Timestamps, Base):
+    """A user's CSV/XLSX upload. Rows go into the user's private listings."""
+
+    __tablename__ = "import_jobs"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(16), default="queued")  # queued | running | done | failed
+    total_rows: Mapped[int] = mapped_column(Integer, default=0)
+    created_count: Mapped[int] = mapped_column(Integer, default=0)
+    updated_count: Mapped[int] = mapped_column(Integer, default=0)
+    failed_count: Mapped[int] = mapped_column(Integer, default=0)
+    skipped_quota: Mapped[int] = mapped_column(Integer, default=0)
+    errors: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+    file_key: Mapped[str | None] = mapped_column(String(300))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

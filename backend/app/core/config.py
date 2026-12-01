@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     source_torgi_params: str = '{"catCode": "2"}'  # JSON with extra query params (category: transport)
 
     import_max_rows: int = 5000
+    import_inline_max_rows: int = 300  # bigger files are processed by the Celery worker
+    tasks_inline: bool = False  # tests/dev: run background jobs inside the request
     import_max_bytes: int = 10 * 1024 * 1024
 
     rate_limit_enabled: bool = True
