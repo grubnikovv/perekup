@@ -30,6 +30,15 @@ from app.db_models import metadata
 from app.main import create_app
 from app.modules.notifications.email import outbox
 
+REFERENCE_TABLES = {
+    "plans",
+    "regions",
+    "cities",
+    "catalog_makes",
+    "catalog_models",
+    "catalog_generations",
+    "catalog_aliases",
+}
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASSWORD = "Secret-pass-123"
 
@@ -57,13 +66,21 @@ async def _database() -> AsyncIterator[None]:
     import asyncio
 
     await asyncio.to_thread(command.upgrade, cfg, "head")
+    from app.modules.catalog.seed import seed_catalog, seed_geo
+    from app.modules.catalog.service import invalidate_index
+
+    async with get_sessionmaker()() as session:
+        await seed_geo(session)
+        await seed_catalog(session)
+        await session.commit()
+    invalidate_index()
     return
 
 
 @pytest.fixture(autouse=True)
 async def _clean_state() -> AsyncIterator[None]:
-    # Reference data seeded by migrations (plans) survives between tests.
-    tables = ", ".join(t.name for t in metadata.sorted_tables if t.name not in {"plans"})
+    # Reference data (plans, catalog, geography) survives between tests.
+    tables = ", ".join(t.name for t in metadata.sorted_tables if t.name not in REFERENCE_TABLES)
     async with get_sessionmaker()() as session:
         await session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
         await session.commit()
