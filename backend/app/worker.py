@@ -7,6 +7,7 @@ from celery import Celery
 from celery.signals import task_failure
 from kombu import Queue
 
+import app.db_models  # noqa: F401  (register every ORM model for the worker process)
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 

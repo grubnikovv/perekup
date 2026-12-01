@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = False
     smtp_from: str = "PEREKUP.RF <no-reply@perekup.local>"
 
+    # ГИС Торги: off until verified from a server in Russia (docs/INTEGRATIONS.md).
+    source_torgi_enabled: bool = False
+    source_torgi_base_url: str = "https://torgi.gov.ru"
+    source_torgi_params: str = '{"catCode": "2"}'  # JSON with extra query params (category: transport)
+
+    import_max_rows: int = 5000
+    import_max_bytes: int = 10 * 1024 * 1024
+
     rate_limit_enabled: bool = True
     rate_limit_login_per_min: int = Field(default=10, ge=1)
     rate_limit_register_per_min: int = Field(default=5, ge=1)

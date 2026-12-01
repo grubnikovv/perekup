@@ -8,6 +8,7 @@ import argparse
 import asyncio
 from datetime import UTC, datetime, timedelta
 
+import app.db_models  # noqa: F401
 from app.core.db import dispose_engine, get_sessionmaker
 from app.modules.subscriptions.public import assign_plan
 from app.modules.users.public import find_user

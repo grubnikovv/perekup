@@ -79,7 +79,7 @@ def test_catalog_file_is_valid() -> None:
 
 
 def test_catalog_parse_errors_point_to_line() -> None:
-    with pytest.raises(ValueError, match="catalog.txt:2"):
+    with pytest.raises(ValueError, match=r"catalog\.txt:2"):
         parse_catalog("MAKE A | А | a\nGEN broken")
 
 

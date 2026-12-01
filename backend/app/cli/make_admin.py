@@ -6,6 +6,7 @@ docker compose exec api python -m app.cli.make_admin you@example.com
 import asyncio
 import sys
 
+import app.db_models  # noqa: F401
 from app.core.db import dispose_engine, get_sessionmaker
 from app.modules.users.public import UserRole, find_user
 
