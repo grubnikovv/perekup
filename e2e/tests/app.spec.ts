@@ -6,10 +6,10 @@ test("переключение темы сохраняется в профиле
   await registerAndVerify(page, email);
   await login(page, email);
   const html = page.locator("html");
-  const toggle = page.getByTestId("theme-toggle").filter({ visible: true });
-  // system → … cycle until dark is applied.
-  for (let i = 0; i < 3 && !(await html.getAttribute("class"))?.includes("dark"); i++) await toggle.click();
+  const dark = page.getByRole("button", { name: "Тёмная тема" }).filter({ visible: true });
+  await dark.click();
   await expect(html).toHaveClass(/dark/);
+  await expect(dark).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(html).toHaveClass(/dark/);
 });
